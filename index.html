@@ -1,0 +1,3207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>BuySmart Laptop 筆電智慧選購專家系統 — 混合式推論原型</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #198038;
+      --positive-surface: #defbe6;
+      --warning: #8e6a00;
+      --warning-surface: #fcf4d6;
+      --error-surface: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts (Non-Latin zh-TW first, paired with Plex Sans & Plex Mono) */
+      --font-headline: 'Noto Sans TC', 'IBM Plex Sans', sans-serif;
+      --font-body: 'Noto Sans TC', 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --status-bar-info: 3px solid var(--primary);
+      --status-bar-ok: 3px solid var(--positive);
+      --status-bar-warn: 3px solid var(--warning);
+      --status-bar-err: 3px solid var(--error);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography & Treatments */
+    .headline-display {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.2;
+      letter-spacing: 0;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-display strong { font-weight: 600; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+    }
+    .section-title strong { font-weight: 600; }
+
+    .sub-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .mono-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem);
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Flat gray layers (Carbon Treatment #1) */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+    .layer-white {
+      background: var(--background);
+      border: var(--rule);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+
+    /* Masthead & Navigation */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-bottom: var(--space-xs);
+    }
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      margin-top: var(--space-md);
+      padding-bottom: 0;
+    }
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 400;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .jump-link.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* KPI Status Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+
+    /* Buttons (Carbon square corners, 40px/44px min touch target) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-danger-outline {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--error-surface);
+    }
+
+    /* Mode Switcher */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+      gap: var(--space-xs);
+    }
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .mode-tab:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .mode-tab.is-active {
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Asymmetric Workbench Grid (4 + 8) */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .backward-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Form Controls (Carbon underline inputs) */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .slider-number-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 112px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .carbon-input, .carbon-select {
+      height: 40px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      font-size: 0.875rem;
+      width: 100%;
+    }
+    .carbon-input-mono {
+      font-family: var(--font-label);
+      text-align: right;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .carbon-input:focus, .carbon-select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 40px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Presets & Choice Chips */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--rule);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .preset-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Tags (only elements using --rounded-full per Carbon) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 400;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-positive {
+      background: var(--positive-surface);
+      color: var(--on-surface);
+    }
+    .tag-error {
+      background: var(--error-surface);
+      color: var(--error);
+    }
+    .tag-warning {
+      background: var(--warning-surface);
+      color: var(--on-surface);
+    }
+
+    /* Notifications */
+    .notice {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-left: var(--status-bar-info);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      font-size: 0.875rem;
+    }
+    .notice-ok { border-left: var(--status-bar-ok); }
+    .notice-warn { border-left: var(--status-bar-warn); }
+    .notice-err { border-left: var(--status-bar-err); }
+
+    /* Recommendation Cards */
+    .rank-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    .rank-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid transparent;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: start;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .rank-card.is-top {
+      border-left: 3px solid var(--primary);
+      background: var(--surface-container);
+    }
+    .rank-card.is-penalized {
+      border-left: 3px solid var(--error);
+    }
+    .rank-num {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: var(--on-surface-variant);
+      min-width: 2.25rem;
+    }
+    .rank-card.is-top .rank-num {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .spec-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-md);
+      margin-top: var(--space-xs);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .score-col {
+      text-align: right;
+      min-width: 132px;
+    }
+    .cf-readout {
+      font-family: var(--font-label);
+      font-size: 1.375rem;
+      font-weight: 400;
+      color: var(--on-surface);
+    }
+    .cf-positive { color: var(--positive); }
+    .cf-negative { color: var(--error); }
+
+    .rank-rules-strip {
+      grid-column: 1 / -1;
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-xs);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Fuzzy Membership Charts Grid */
+    .fuzzy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .fuzzy-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .fuzzy-svg-wrap {
+      width: 100%;
+      min-height: 155px;
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-xs);
+    }
+    .fuzzy-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-size: 0.75rem;
+      align-items: center;
+    }
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .mu-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: 2px 0;
+      border-bottom: var(--rule);
+    }
+    .mu-row:last-child { border-bottom: 0; }
+
+    /* Tables (Carbon: zebra striping, gray 20 header, no vertical lines) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    table.carbon-table tbody tr {
+      border-top: var(--rule);
+    }
+    table.carbon-table tbody tr.is-highlighted {
+      background: var(--primary-container);
+    }
+    table.carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+    .num-cell {
+      font-family: var(--font-label);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* How Trace & Cycle Steps */
+    .trace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .cycle-item {
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+    }
+    .cycle-item:first-child { border-top: 0; padding-top: 0; }
+    .wm-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .wm-chip {
+      background: var(--background);
+      border: var(--rule);
+      padding: 2px 8px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+
+    /* SVG Diagrams */
+    .diagram-box {
+      width: 100%;
+      min-height: 220px;
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+      overflow-x: auto;
+    }
+
+    /* Backward Chaining Q&A */
+    .bc-question-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+    }
+    .bc-options {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .bc-option-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--rule);
+      color: var(--on-surface);
+      text-align: left;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .bc-option-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .stack-card {
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--data-2);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-xs);
+      font-size: 0.8125rem;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .toolbar-field {
+      min-width: 200px;
+      flex: 1 1 200px;
+    }
+
+    /* Frame Instance Card Grid (with container query) */
+    .frame-wrapper { container-type: inline-size; }
+    .frame-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .frame-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-top: 2px solid var(--outline);
+    }
+    .frame-card.is-recommended {
+      border-top: 2px solid var(--primary);
+    }
+    .slot-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+      border-top: var(--rule);
+      padding-top: var(--space-xs);
+      font-size: 0.8125rem;
+    }
+    .slot-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: 2px 0;
+    }
+
+    .is-hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workbench-grid, .backward-grid, .trace-grid { grid-template-columns: minmax(0, 1fr); }
+      .fuzzy-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-lg); }
+      .masthead { grid-template-columns: minmax(0, 1fr); }
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      .preset-grid { grid-template-columns: minmax(0, 1fr); }
+      .rank-card { grid-template-columns: auto minmax(0, 1fr); }
+      .score-col { grid-column: 1 / -1; text-align: left; display: flex; justify-content: space-between; align-items: baseline; border-top: var(--rule); padding-top: var(--space-xs); }
+      .slider-number-row { grid-template-columns: minmax(0, 1fr) 96px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead" id="top">
+      <div>
+        <div class="masthead-meta">
+          <span class="tag">課程作業展示原型 · 混合式專家系統</span>
+          <span class="mono-code">RULE-BASED + FUZZY + CF + FRAME OOP</span>
+        </div>
+        <h1 class="headline-display">
+          BuySmart Laptop <strong>筆電智慧選購專家系統</strong>
+        </h1>
+        <p class="helper-text" style="margin-top: var(--space-xs); max-width: 72ch;">
+          整合正向資料驅動與反向目標驅動雙向推論引擎、三角／梯形模糊歸屬函數、MYCIN 確定性因子（CF）合成演算法與物件導向框架實例（18 條規則 × 8 款筆電框架），供即時互動驗證每一步邏輯與數值推演。
+        </p>
+        <nav class="jump-bar" aria-label="快速導覽">
+          <a href="#sec-engine" class="jump-link is-active">1. 雙向推論工作台</a>
+          <a href="#sec-fuzzy" class="jump-link">2. 模糊隸屬度視覺化</a>
+          <a href="#sec-trace" class="jump-link">3. How 軌跡與 CF 算式驗證</a>
+          <a href="#sec-rules" class="jump-link">4. 18 條規則庫</a>
+          <a href="#sec-frames" class="jump-link">5. 8 款筆電框架資料庫</a>
+        </nav>
+      </div>
+      <div class="masthead-actions">
+        <button type="button" class="btn btn-secondary btn-compact" onclick="exportInferenceReport()">
+          <i data-lucide="download" aria-hidden="true" style="width:16px;height:16px;"></i>
+          匯出推論驗證報告
+        </button>
+        <button type="button" id="btn-reset-all" class="btn btn-ghost btn-compact" onclick="handleResetAll(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i>
+          重設所有條件
+        </button>
+      </div>
+    </header>
+
+    <!-- LIVE KPI STATUS STRIP -->
+    <section aria-label="推論系統即時狀態摘要">
+      <div class="kpi-grid">
+        <div class="kpi-tile is-primary">
+          <span class="mono-label">首選推薦機型 · TOP MATCH</span>
+          <div id="kpi-top-laptop" class="key-value" style="font-size: 1.25rem; font-weight: 600;">ASUS Zenbook 14 OLED</div>
+          <span id="kpi-top-cat" class="helper-text">類別：Ultrabook 輕薄商務</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">最高合成確定性因子 · MAX CF</span>
+          <div id="kpi-max-cf" class="key-value">+0.708</div>
+          <span id="kpi-cf-level" class="helper-text">MYCIN 語意：相當確信 (Probably+)</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">本次觸發規則數 · FIRED RULES</span>
+          <div id="kpi-fired-count" class="key-value">6 / 18</div>
+          <span id="kpi-conflict-mode" class="helper-text">衝突解決：優先權排序 (Priority)</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">現行推論引擎模式 · ENGINE MODE</span>
+          <div id="kpi-engine-mode" class="key-value" style="font-size: 1.25rem; font-weight: 400;">正向鏈結 (Forward)</div>
+          <span id="kpi-wm-count" class="helper-text">工作記憶體事實：8 項</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: DUAL INFERENCE WORKBENCH -->
+    <section id="sec-engine" aria-labelledby="heading-engine">
+      <div class="section-head">
+        <h2 id="heading-engine" class="section-title">1. <strong>雙向推論引擎</strong>互動工作台</h2>
+        <span class="mono-code">DATA-DRIVEN FORWARD &amp; GOAL-DRIVEN BACKWARD CHAINING</span>
+      </div>
+
+      <div class="mode-bar" role="tablist" aria-label="推論模式切換">
+        <button type="button" id="tab-forward" class="mode-tab is-active" role="tab" aria-selected="true" onclick="switchEngineMode('forward')">
+          <i data-lucide="arrow-right-circle" aria-hidden="true" style="width:18px;height:18px;"></i>
+          正向鏈結推薦模式（Forward Chaining）
+        </button>
+        <button type="button" id="tab-backward" class="mode-tab" role="tab" aria-selected="false" onclick="switchEngineMode('backward')">
+          <i data-lucide="git-branch" aria-hidden="true" style="width:18px;height:18px;"></i>
+          反向鏈結診斷模式（Backward Chaining + Why 解釋）
+        </button>
+      </div>
+
+      <!-- FORWARD CHAINING PANEL -->
+      <div id="panel-forward" class="workbench-grid">
+        <!-- Inputs Column (4/12) -->
+        <div class="layer">
+          <h3 class="sub-title">輸入條件與事實設定（Working Memory）</h3>
+          <p class="helper-text" style="margin-bottom: var(--space-md);">點選測試情境預設，或直接拖曳滑桿即時觸發模糊化與規則庫推論。</p>
+
+          <div class="field-group">
+            <span class="field-label">快速情境預設（Presets）</span>
+            <div class="preset-grid">
+              <button type="button" id="preset-dev" class="preset-btn is-active" onclick="applyPreset('dev')">
+                <strong>商務通勤開發者</strong>
+                <span class="mono-label">NT$38k · 1.25kg · 65分</span>
+              </button>
+              <button type="button" id="preset-student" class="preset-btn" onclick="applyPreset('student')">
+                <strong>預算有限大學生</strong>
+                <span class="mono-label">NT$22k · 1.60kg · 35分</span>
+              </button>
+              <button type="button" id="preset-creator" class="preset-btn" onclick="applyPreset('creator')">
+                <strong>4K 影音剪輯創作者</strong>
+                <span class="mono-label">NT$62k · 1.75kg · 88分</span>
+              </button>
+              <button type="button" id="preset-gamer" class="preset-btn" onclick="applyPreset('gamer')">
+                <strong>3A 重度電競玩家</strong>
+                <span class="mono-label">NT$48k · 2.30kg · 90分</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="input-budget" class="field-label">購機預算（Budget, NT$）</label>
+              <span id="badge-budget-fuzzy" class="mono-label">中階主流 μ=0.87</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="slider-budget" min="15000" max="80000" step="1000" value="38000" oninput="onBudgetSlider(this.value)">
+              <input type="number" id="input-budget" class="carbon-input carbon-input-mono" min="15000" max="80000" step="1000" value="38000" oninput="onBudgetInput(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="input-weight" class="field-label">期望攜帶重量上限（Weight, kg）</label>
+              <span id="badge-weight-fuzzy" class="mono-label">極致輕薄 μ=0.67</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="slider-weight" min="0.90" max="2.80" step="0.05" value="1.25" oninput="onWeightSlider(this.value)">
+              <input type="number" id="input-weight" class="carbon-input carbon-input-mono" min="0.90" max="2.80" step="0.05" value="1.25" oninput="onWeightInput(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="input-perf" class="field-label">運算效能需求（Performance, 1–100）</label>
+              <span id="badge-perf-fuzzy" class="mono-label">多工進階 μ=0.50</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="slider-perf" min="1" max="100" step="1" value="65" oninput="onPerfSlider(this.value)">
+              <input type="number" id="input-perf" class="carbon-input carbon-input-mono" min="1" max="100" step="1" value="65" oninput="onPerfInput(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="select-usage" class="field-label">主要用途（Primary Usage）</label>
+            <select id="select-usage" class="carbon-select" onchange="onUsageChange(this.value)">
+              <option value="office">文書辦公 / 學生學習</option>
+              <option value="dev" selected>程式開發 / 數據分析</option>
+              <option value="creator">影音剪輯 / 3D設計</option>
+              <option value="gaming">3A 遊戲電競</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="select-conflict" class="field-label">衝突解決策略（Conflict Resolution）</label>
+            <select id="select-conflict" class="carbon-select" onchange="onConflictStrategyChange(this.value)">
+              <option value="priority" selected>優先權排序（Priority 權重高者先觸發）</option>
+              <option value="specificity">最長匹配原則（Specificity 條件最多者先觸發）</option>
+              <option value="recency">最新事實優先（Recency 最新進入工作記憶體者先）</option>
+            </select>
+            <p class="helper-text">影響同週期 Conflict Set 中多條規則同時滿足時的觸發順序（可於第 3 節檢視差異）。</p>
+          </div>
+        </div>
+
+        <!-- Forward Output Column (8/12) -->
+        <div>
+          <div class="notice" id="forward-summary-notice" style="margin-bottom: var(--space-md);">
+            <i data-lucide="cpu" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;color:var(--primary);"></i>
+            <div id="forward-summary-text">推論引擎已完成 3 個 Match-Fire 週期運算。</div>
+          </div>
+
+          <div class="section-head" style="margin-bottom: var(--space-sm);">
+            <h3 class="sub-title" style="margin:0;">推薦筆電排行（8 款框架實例即時評比）</h3>
+            <span class="mono-code">RANKED BY MYCIN CF &amp; FRAME FIT</span>
+          </div>
+
+          <div id="recommendation-list" class="rank-list"></div>
+        </div>
+      </div>
+
+      <!-- BACKWARD CHAINING PANEL -->
+      <div id="panel-backward" class="backward-grid is-hidden">
+        <!-- Left: Goal Selection & Interactive Q&A -->
+        <div class="layer">
+          <h3 class="sub-title">反向鏈結目標診斷（Goal-Driven）</h3>
+          <p class="helper-text" style="margin-bottom: var(--space-md);">
+            選定欲驗證的目標筆電類別後，推論引擎會將候選規則推入目標堆疊（Goal Stack），逐步向您追問底層證據事實。
+          </p>
+
+          <div class="field-group">
+            <label for="select-bc-goal" class="field-label">選定目標假設類別（Target Goal）</label>
+            <select id="select-bc-goal" class="carbon-select" onchange="startBackwardChaining(this.value)">
+              <option value="Ultrabook">Ultrabook 輕薄商務筆電</option>
+              <option value="Student/Value">Student/Value 文書入門筆電</option>
+              <option value="Creator/Workstation">Creator/Workstation 影音創作工作站</option>
+              <option value="Gaming">Gaming 3A 電競效能筆電</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap: var(--space-sm); flex-wrap:wrap; margin-bottom: var(--space-md);">
+            <button type="button" class="btn btn-primary btn-compact" onclick="startBackwardChaining()">
+              <i data-lucide="play" aria-hidden="true" style="width:16px;height:16px;"></i>
+              重新開始診斷對話
+            </button>
+            <button type="button" id="btn-why" class="btn btn-secondary btn-compact" onclick="toggleWhyExplanation()">
+              <i data-lucide="help-circle" aria-hidden="true" style="width:16px;height:16px;"></i>
+              Why 為什麼問我這個？
+            </button>
+          </div>
+
+          <!-- Active Question Box -->
+          <div id="bc-question-container" class="bc-question-box"></div>
+
+          <!-- WHY Explanation Panel -->
+          <div id="bc-why-panel" class="notice notice-warn is-hidden" style="margin-top: var(--space-md);">
+            <i data-lucide="lightbulb" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;color:var(--warning);"></i>
+            <div id="bc-why-content"></div>
+          </div>
+        </div>
+
+        <!-- Right: Goal Stack & Diagnosis Output -->
+        <div>
+          <div class="layer" style="margin-bottom: var(--space-md);">
+            <div class="section-head" style="margin-bottom: var(--space-sm);">
+              <h3 class="sub-title" style="margin:0;">即時目標堆疊（Goal Stack &amp; Subgoals）</h3>
+              <span class="mono-code">STACK TRACE</span>
+            </div>
+            <div id="bc-stack-view"></div>
+          </div>
+
+          <div class="layer-white">
+            <div class="section-head" style="margin-bottom: var(--space-sm);">
+              <h3 class="sub-title" style="margin:0;">反向診斷結論與符合框架實例</h3>
+              <span id="bc-verdict-badge" class="tag tag-neutral">進行中</span>
+            </div>
+            <div id="bc-result-view"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FUZZY MEMBERSHIP VISUALIZATION -->
+    <section id="sec-fuzzy" aria-labelledby="heading-fuzzy">
+      <div class="section-head">
+        <h2 id="heading-fuzzy" class="section-title">2. <strong>模糊邏輯</strong>語言變數與歸屬度視覺化</h2>
+        <span class="mono-code">CH.4 FUZZIFICATION · TRIANGULAR &amp; TRAPEZOIDAL MEMBERSHIP μ(x)</span>
+      </div>
+      <p class="helper-text" style="margin-bottom: var(--space-md);">
+        依據課程第四章理論，系統將連續數值（預算、期望重量、效能需求）透過梯形與三角形隸屬函數轉換為 <code>[0, 1]</code> 區間的模糊歸屬度，作為規則前件（Antecedent）的證據強度。虛線標示您目前的輸入位置。
+      </p>
+      <div class="fuzzy-grid">
+        <!-- Fuzzy Budget -->
+        <div class="fuzzy-card">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <h3 class="sub-title" style="margin:0;">Budget 預算</h3>
+            <span id="fuzzy-val-budget" class="mono-label">NT$ 38,000</span>
+          </div>
+          <div class="fuzzy-legend">
+            <span><span class="swatch" style="background:var(--data-1);"></span>平價 (Low)</span>
+            <span><span class="swatch" style="background:var(--data-2);"></span>中階 (Medium)</span>
+            <span><span class="swatch" style="background:var(--data-3);"></span>高階 (High)</span>
+          </div>
+          <div id="svg-fuzzy-budget" class="fuzzy-svg-wrap"></div>
+          <div id="mu-table-budget"></div>
+        </div>
+
+        <!-- Fuzzy Portability (Weight) -->
+        <div class="fuzzy-card">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <h3 class="sub-title" style="margin:0;">Portability 攜帶重量</h3>
+            <span id="fuzzy-val-weight" class="mono-label">1.25 kg</span>
+          </div>
+          <div class="fuzzy-legend">
+            <span><span class="swatch" style="background:var(--data-1);"></span>極致輕薄 (UltraLight)</span>
+            <span><span class="swatch" style="background:var(--data-2);"></span>標準均衡 (Balanced)</span>
+            <span><span class="swatch" style="background:var(--data-3);"></span>桌面替代 (Heavy)</span>
+          </div>
+          <div id="svg-fuzzy-weight" class="fuzzy-svg-wrap"></div>
+          <div id="mu-table-weight"></div>
+        </div>
+
+        <!-- Fuzzy Performance -->
+        <div class="fuzzy-card">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <h3 class="sub-title" style="margin:0;">Performance 效能需求</h3>
+            <span id="fuzzy-val-perf" class="mono-label">65 分</span>
+          </div>
+          <div class="fuzzy-legend">
+            <span><span class="swatch" style="background:var(--data-1);"></span>文書基礎 (Basic)</span>
+            <span><span class="swatch" style="background:var(--data-2);"></span>多工進階 (Moderate)</span>
+            <span><span class="swatch" style="background:var(--data-3);"></span>重度效能 (Extreme)</span>
+          </div>
+          <div id="svg-fuzzy-perf" class="fuzzy-svg-wrap"></div>
+          <div id="mu-table-perf"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HOW TRACE & CF COMBINATION VERIFIER -->
+    <section id="sec-trace" aria-labelledby="heading-trace">
+      <div class="section-head">
+        <h2 id="heading-trace" class="section-title">3. <strong>How 推論軌跡</strong>與確定性因子（CF）算式驗證</h2>
+        <span class="mono-code">CH.2 INFERENCE CHAIN + CH.3 MYCIN CF COMBINATION</span>
+      </div>
+
+      <div class="trace-grid">
+        <!-- Left: How Inference Chain + Match-Fire Cycles -->
+        <div class="layer">
+          <div class="section-head" style="margin-bottom: var(--space-sm);">
+            <h3 class="sub-title" style="margin:0;">How 推論鏈圖解與 Match-Fire 週期記錄</h3>
+            <span class="mono-code">WORKING MEMORY TRACE</span>
+          </div>
+          <div id="svg-inference-chain" class="diagram-box" style="margin-bottom: var(--space-md);"></div>
+          <div id="cycle-trace-list"></div>
+        </div>
+
+        <!-- Right: MYCIN CF Arithmetic Verification -->
+        <div class="layer">
+          <div class="section-head" style="margin-bottom: var(--space-sm);">
+            <h3 class="sub-title" style="margin:0;">確定性因子（CF）逐筆合併計算過程</h3>
+            <span class="mono-code">MYCIN EVIDENTIAL REASONING</span>
+          </div>
+          <div class="notice" style="margin-bottom: var(--space-md); background: var(--background);">
+            <i data-lucide="calculator" aria-hidden="true" style="width:18px;height:18px;flex-shrink:0;color:var(--primary);"></i>
+            <div style="font-size: 0.8125rem;">
+              <strong>MYCIN 合成公式：</strong>
+              雙正證據 <code>CF = cf1 + cf2 × (1 − cf1)</code>；
+              一正一負（如框架 Demon 懲罰）<code>CF = (cf1 + cf2) / (1 − min(|cf1|, |cf2|))</code>；
+              雙負證據 <code>CF = cf1 + cf2 × (1 + cf1)</code>。
+            </div>
+          </div>
+          <div id="cf-breakdown-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 18-RULE KNOWLEDGE BASE INSPECTOR -->
+    <section id="sec-rules" aria-labelledby="heading-rules">
+      <div class="section-head">
+        <h2 id="heading-rules" class="section-title">4. <strong>18 條規則庫檢視器</strong>（Knowledge Base）</h2>
+        <span class="mono-code">ALL 18 PRODUCTION, DEMON &amp; METARULES · LIVE STATUS</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-field">
+          <label for="filter-rule-stratum" class="field-label" style="display:block; margin-bottom:4px;">依規則層級篩選</label>
+          <select id="filter-rule-stratum" class="carbon-select" onchange="renderRulesTable()">
+            <option value="ALL">全部 18 條規則（L1–L3）</option>
+            <option value="L1">L1 模糊語意轉換規則（R01–R06）</option>
+            <option value="L2">L2 類別假設推論規則（R07–R14）</option>
+            <option value="L3-Demon">L3 框架 Demon 守衛規則（R15–R16）</option>
+            <option value="L3-Meta">L3 元規則 Metarule 加權（R17–R18）</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="filter-rule-status" class="field-label" style="display:block; margin-bottom:4px;">依目前執行狀態篩選</label>
+          <select id="filter-rule-status" class="carbon-select" onchange="renderRulesTable()">
+            <option value="ALL">顯示所有狀態</option>
+            <option value="FIRED">僅顯示本次已觸發（FIRED）</option>
+            <option value="IDLE">僅顯示未觸發（IDLE）</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="search-rule-text" class="field-label" style="display:block; margin-bottom:4px;">關鍵字搜尋規則</label>
+          <input type="text" id="search-rule-text" class="carbon-input" placeholder="例如：R09、Ultrabook、預算..." oninput="renderRulesTable()">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="carbon-table" aria-label="18 條規則庫明細表">
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>層級類型</th>
+              <th>優先權 / 條件數</th>
+              <th>前件（IF Antecedent）</th>
+              <th>後件（THEN Consequent）</th>
+              <th style="text-align:right;">規則 CF</th>
+              <th>即時狀態 / 推演強度</th>
+            </tr>
+          </thead>
+          <tbody id="rules-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 5: FRAME HIERARCHY & 8 LAPTOP INSTANCES DATABASE -->
+    <section id="sec-frames" aria-labelledby="heading-frames">
+      <div class="section-head">
+        <h2 id="heading-frames" class="section-title">5. <strong>筆電框架階層與 8 款實例資料庫</strong>（Frame-Based DB）</h2>
+        <span class="mono-code">CH.5 OOP INHERITANCE · SLOTS · WHEN NEEDED &amp; WHEN CHANGED</span>
+      </div>
+
+      <div class="trace-grid" style="margin-bottom: var(--space-lg);">
+        <div class="layer">
+          <h3 class="sub-title">OOP 類別繼承階層（Class Inheritance）</h3>
+          <p class="helper-text" style="margin-bottom: var(--space-sm);">
+            參考教材第五章 Buy Smart 框架結構：<code>Device</code> 超類別將共通槽位繼承至 <code>Laptop</code> 及四大子類別，再衍生 8 個具體筆電實例（Instances）。
+          </p>
+          <div id="svg-frame-hierarchy" class="diagram-box"></div>
+        </div>
+        <div class="layer">
+          <h3 class="sub-title">框架槽位（Slots）、方法與惡魔機制（Methods &amp; Demons）</h3>
+          <div class="slot-list">
+            <div class="slot-row"><span><strong>[Default]</strong> <code>os_architecture</code></span><span class="mono-label">預設：x86_64 Windows 11（可覆寫為 Apple Silicon）</span></div>
+            <div class="slot-row"><span><strong>[Default]</strong> <code>warranty_years</code></span><span class="mono-label">預設：2 年原廠保固</span></div>
+            <div class="slot-row"><span><strong>[WHEN NEEDED]</strong> <code>value_ratio (性價比指標)</code></span><span class="mono-label">需用時動態計算：(perf_score × 1000) / price</span></div>
+            <div class="slot-row"><span><strong>[WHEN NEEDED]</strong> <code>portability_index (便攜指數)</code></span><span class="mono-label">需用時動態計算：clamp(100 - (weight_kg - 0.9)×52)</span></div>
+            <div class="slot-row"><span><strong>[WHEN CHANGED]</strong> <code>budget_demon (R15)</code></span><span class="mono-label">當使用者預算變動且 price &gt; budget×1.08 時自動觸發 CF -0.45</span></div>
+            <div class="slot-row"><span><strong>[WHEN CHANGED]</strong> <code>weight_demon (R16)</code></span><span class="mono-label">當高行動力成立且 weight_kg &gt; 1.50 時自動觸發 CF -0.35</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-field">
+          <label for="filter-frame-cat" class="field-label" style="display:block; margin-bottom:4px;">依子類別（Subclass）篩選</label>
+          <select id="filter-frame-cat" class="carbon-select" onchange="renderFrameDatabase()">
+            <option value="ALL">全部 8 款筆電框架實例</option>
+            <option value="Ultrabook">Ultrabook（輕薄商務）</option>
+            <option value="Student/Value">Student/Value（文書入門）</option>
+            <option value="Creator/Workstation">Creator/Workstation（影音創作）</option>
+            <option value="Gaming">Gaming（電競效能）</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="sort-frame-by" class="field-label" style="display:block; margin-bottom:4px;">排序方式</label>
+          <select id="sort-frame-by" class="carbon-select" onchange="renderFrameDatabase()">
+            <option value="rank">依目前推論總分排行</option>
+            <option value="price-asc">價格由低至高</option>
+            <option value="weight-asc">重量由輕至重</option>
+            <option value="perf-desc">效能分數由高至低</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom: var(--space-lg);">
+        <table class="carbon-table" aria-label="8 款筆電框架實例規格表">
+          <thead>
+            <tr>
+              <th>實例 ID</th>
+              <th>品牌與型號（Instance）</th>
+              <th>繼承子類別（Class）</th>
+              <th style="text-align:right;">售價 (NT$)</th>
+              <th style="text-align:right;">重量 (kg)</th>
+              <th>處理器 / 顯示晶片</th>
+              <th style="text-align:right;">RAM / SSD</th>
+              <th style="text-align:right;">續航 (hr)</th>
+              <th style="text-align:right;">效能分</th>
+              <th style="text-align:right;">WHEN NEEDED 性價比</th>
+            </tr>
+          </thead>
+          <tbody id="frames-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="frame-wrapper">
+        <div id="frame-cards-grid" class="frame-cards"></div>
+      </div>
+    </section>
+
+    <footer style="border-top: var(--rule); padding-top: var(--space-md); display:flex; flex-wrap:wrap; justify-content:space-between; gap: var(--space-sm);">
+      <span class="helper-text">BuySmart Laptop 混合式專家系統展示原型 · 理論架構依據 Michael Negnevitsky《Artificial Intelligence: A Guide to Intelligent Systems》第 2–5 章</span>
+      <span class="mono-label">18 RULES · 8 LAPTOP FRAMES · MYCIN CF &amp; MAMDANI FUZZIFICATION</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. DOMAIN KNOWLEDGE BASE: 18 RULES & 8 LAPTOP FRAME INSTANCES
+    // =========================================================================
+    const USAGE_LABELS = {
+      office: `文書辦公 / 學生學習`,
+      dev: `程式開發 / 數據分析`,
+      creator: `影音剪輯 / 3D設計`,
+      gaming: `3A 遊戲電競`
+    };
+
+    const CATEGORY_LABELS = {
+      'Ultrabook': `Ultrabook 輕薄商務`,
+      'Student/Value': `Student/Value 文書入門`,
+      'Creator/Workstation': `Creator/Workstation 影音創作`,
+      'Gaming': `Gaming 電競效能`
+    };
+
+    const CONFLICT_LABELS = {
+      priority: `優先權排序 (Priority)`,
+      specificity: `最長匹配原則 (Specificity)`,
+      recency: `最新事實優先 (Recency)`
+    };
+
+    const LAPTOP_FRAMES = [
+      {
+        id: `L01`,
+        brand: `ASUS`,
+        model: `Zenbook 14 OLED (UX3405)`,
+        category: `Ultrabook`,
+        price: 36900,
+        weight_kg: 1.20,
+        cpu: `Intel Core Ultra 7 155H`,
+        gpu: `Intel Arc Graphics (內顯)`,
+        ram_gb: 16,
+        ssd_gb: 1024,
+        display: `14" 3K 120Hz OLED`,
+        battery_hr: 15.0,
+        perf_score: 68,
+        os_arch: `x86_64 Windows 11`,
+        warranty_years: 2,
+        summary: `極致輕薄與長效續航兼具，適合通勤商務與全端開發。`
+      },
+      {
+        id: `L02`,
+        brand: `Apple`,
+        model: `MacBook Air 13 M3`,
+        category: `Ultrabook`,
+        price: 35900,
+        weight_kg: 1.24,
+        cpu: `Apple M3 (8核心)`,
+        gpu: `Apple 10核心 GPU`,
+        ram_gb: 16,
+        ssd_gb: 512,
+        display: `13.6" Liquid Retina`,
+        battery_hr: 18.0,
+        perf_score: 72,
+        os_arch: `Apple Silicon macOS`,
+        warranty_years: 1,
+        summary: `無風扇靜音設計與 18 小時續航，跨足行動文書與開發首選。`
+      },
+      {
+        id: `L03`,
+        brand: `Acer`,
+        model: `Swift Go 14 (SFG14-73)`,
+        category: `Student/Value`,
+        price: 26900,
+        weight_kg: 1.32,
+        cpu: `Intel Core Ultra 5 125H`,
+        gpu: `Intel Arc Graphics (內顯)`,
+        ram_gb: 16,
+        ssd_gb: 512,
+        display: `14" 2.8K IPS`,
+        battery_hr: 12.5,
+        perf_score: 56,
+        os_arch: `x86_64 Windows 11`,
+        warranty_years: 2,
+        summary: `親民價格提供輕薄機身與 AI 處理器，高性價比學生主力機。`
+      },
+      {
+        id: `L04`,
+        brand: `Lenovo`,
+        model: `IdeaPad Slim 3i 15`,
+        category: `Student/Value`,
+        price: 19900,
+        weight_kg: 1.62,
+        cpu: `Intel Core i5-13420H`,
+        gpu: `Intel UHD Graphics (內顯)`,
+        ram_gb: 16,
+        ssd_gb: 512,
+        display: `15.6" FHD IPS`,
+        battery_hr: 9.0,
+        perf_score: 44,
+        os_arch: `x86_64 Windows 11`,
+        warranty_years: 2,
+        summary: `兩萬元內預算守門員，滿足一般報告文書與線上課程需求。`
+      },
+      {
+        id: `L05`,
+        brand: `ASUS`,
+        model: `ROG Zephyrus G14 (GA403)`,
+        category: `Gaming`,
+        price: 56900,
+        weight_kg: 1.50,
+        cpu: `AMD Ryzen 9 8945HS`,
+        gpu: `NVIDIA RTX 4060 8GB`,
+        ram_gb: 32,
+        ssd_gb: 1024,
+        display: `14" 3K 120Hz OLED`,
+        battery_hr: 10.0,
+        perf_score: 90,
+        os_arch: `x86_64 Windows 11`,
+        warranty_years: 2,
+        summary: `兼顧 1.5kg 攜帶性與 32GB 大記憶體的輕薄全能電競旗艦。`
+      },
+      {
+        id: `L06`,
+        brand: `MSI`,
+        model: `Katana 15 B13V`,
+        category: `Gaming`,
+        price: 38900,
+        weight_kg: 2.25,
+        cpu: `Intel Core i7-13620H`,
+        gpu: `NVIDIA RTX 4060 8GB`,
+        ram_gb: 16,
+        ssd_gb: 1024,
+        display: `15.6" FHD 144Hz`,
+        battery_hr: 5.5,
+        perf_score: 84,
+        os_arch: `x86_64 Windows 11`,
+        warranty_years: 2,
+        summary: `四萬元內入手滿血 RTX 4060 獨顯與高刷新螢幕，高性價比遊戲機種。`
+      },
+      {
+        id: `L07`,
+        brand: `Apple`,
+        model: `MacBook Pro 14 M4 Pro`,
+        category: `Creator/Workstation`,
+        price: 67900,
+        weight_kg: 1.60,
+        cpu: `Apple M4 Pro (12核心)`,
+        gpu: `Apple 16核心 GPU`,
+        ram_gb: 24,
+        ssd_gb: 512,
+        display: `14.2" Liquid Retina XDR`,
+        battery_hr: 20.0,
+        perf_score: 94,
+        os_arch: `Apple Silicon macOS`,
+        warranty_years: 1,
+        summary: `頂級 XDR 色準螢幕與統一記憶體頻寬，專為 4K/8K 剪輯與編譯打造。`
+      },
+      {
+        id: `L08`,
+        brand: `Gigabyte`,
+        model: `AERO 16 OLED`,
+        category: `Creator/Workstation`,
+        price: 54900,
+        weight_kg: 1.90,
+        cpu: `Intel Core i7-13700H`,
+        gpu: `NVIDIA RTX 4070 8GB`,
+        ram_gb: 32,
+        ssd_gb: 1024,
+        display: `16" 4K+ Pantone OLED`,
+        battery_hr: 8.0,
+        perf_score: 92,
+        os_arch: `x86_64 Windows 11`,
+        warranty_years: 2,
+        summary: `出廠校色 4K OLED 搭配 RTX 4070 與 32GB RAM，滿足 3D 渲染需求。`
+      }
+    ];
+
+    const RULES_KB = [
+      // Stratum 1: Fuzzy & Usage Intent Rules (R01-R06)
+      {
+        id: `R01`,
+        stratum: `L1`,
+        stratumLabel: `L1 模糊語意轉換`,
+        priority: 90,
+        specificity: 2,
+        antecedentText: `IF budget IS 平價入門 (Low) AND usage IS 文書辦公/學生學習`,
+        consequentText: `THEN tier_profile IS 經濟實用型`,
+        cf: 0.90,
+        requires: [`budget_Low`, `usage_office`],
+        op: `AND`,
+        produces: { key: `tier_profile`, val: `經濟實用型` }
+      },
+      {
+        id: `R02`,
+        stratum: `L1`,
+        stratumLabel: `L1 模糊語意轉換`,
+        priority: 88,
+        specificity: 2,
+        antecedentText: `IF portability IS 極致輕薄 (UltraLight) AND (budget IS 中階 OR 高階)`,
+        consequentText: `THEN mobility_need IS 高行動力需求`,
+        cf: 0.88,
+        requires: [`weight_UltraLight`, `budget_Medium_or_High`],
+        op: `AND`,
+        produces: { key: `mobility_need`, val: `高行動力需求` }
+      },
+      {
+        id: `R03`,
+        stratum: `L1`,
+        stratumLabel: `L1 模糊語意轉換`,
+        priority: 85,
+        specificity: 2,
+        antecedentText: `IF usage IS 程式開發/數據分析 AND (perf IS 多工進階 OR 重度效能)`,
+        consequentText: `THEN compute_need IS 中高階算力與16GB+記憶體`,
+        cf: 0.85,
+        requires: [`usage_dev`, `perf_Moderate_or_Extreme`],
+        op: `AND`,
+        produces: { key: `compute_need`, val: `中高階算力與16GB+記憶體` }
+      },
+      {
+        id: `R04`,
+        stratum: `L1`,
+        stratumLabel: `L1 模糊語意轉換`,
+        priority: 92,
+        specificity: 2,
+        antecedentText: `IF usage IS 影音剪輯/3D設計 OR perf IS 重度效能 (Extreme)`,
+        consequentText: `THEN gpu_need IS 獨立顯卡或高階統一記憶體架構`,
+        cf: 0.92,
+        requires: [`usage_creator`, `perf_Extreme`],
+        op: `OR`,
+        produces: { key: `gpu_need`, val: `獨立顯卡或高階統一記憶體架構` }
+      },
+      {
+        id: `R05`,
+        stratum: `L1`,
+        stratumLabel: `L1 模糊語意轉換`,
+        priority: 95,
+        specificity: 2,
+        antecedentText: `IF usage IS 3A遊戲電競 AND (portability IS 桌面替代 OR 標準均衡)`,
+        consequentText: `THEN thermal_profile IS 滿血散熱高更新率電競規格`,
+        cf: 0.95,
+        requires: [`usage_gaming`, `weight_Heavy_or_Balanced`],
+        op: `AND`,
+        produces: { key: `thermal_profile`, val: `滿血散熱高更新率電競規格` }
+      },
+      {
+        id: `R06`,
+        stratum: `L1`,
+        stratumLabel: `L1 模糊語意轉換`,
+        priority: 86,
+        specificity: 2,
+        antecedentText: `IF budget IS 高階旗艦 (High) AND (perf IS 多工進階 OR 重度效能)`,
+        consequentText: `THEN tier_profile IS 旗艦專業級配備`,
+        cf: 0.90,
+        requires: [`budget_High`, `perf_Moderate_or_Extreme`],
+        op: `AND`,
+        produces: { key: `tier_profile`, val: `旗艦專業級配備` }
+      },
+
+      // Stratum 2: Category Hypothesis & CF Accumulation Rules (R07-R14)
+      {
+        id: `R07`,
+        stratum: `L2`,
+        stratumLabel: `L2 類別假設推論`,
+        priority: 80,
+        specificity: 2,
+        antecedentText: `IF tier_profile IS 經濟實用型 AND (perf IS 文書基礎 OR 多工進階)`,
+        consequentText: `THEN category IS Student/Value (文書入門)`,
+        cf: 0.85,
+        requires: [`tier_profile:經濟實用型`, `perf_Basic_or_Moderate`],
+        op: `AND`,
+        produces: { key: `category`, val: `Student/Value` }
+      },
+      {
+        id: `R08`,
+        stratum: `L2`,
+        stratumLabel: `L2 類別假設推論`,
+        priority: 72,
+        specificity: 2,
+        antecedentText: `IF budget IS 平價入門 (Low) OR (usage IS 文書辦公 AND perf IS 文書基礎)`,
+        consequentText: `THEN category IS Student/Value (文書入門)`,
+        cf: 0.72,
+        requires: [`budget_Low`, `office_basic_combo`],
+        op: `OR`,
+        produces: { key: `category`, val: `Student/Value` }
+      },
+      {
+        id: `R09`,
+        stratum: `L2`,
+        stratumLabel: `L2 類別假設推論`,
+        priority: 89,
+        specificity: 2,
+        antecedentText: `IF mobility_need IS 高行動力需求 AND usage IS 文書辦公/學生學習`,
+        consequentText: `THEN category IS Ultrabook (輕薄商務)`,
+        cf: 0.90,
+        requires: [`mobility_need:高行動力需求`, `usage_office`],
+        op: `AND`,
+        produces: { key: `category`, val: `Ultrabook` }
+      },
+      {
+        id: `R10`,
+        stratum: `L2`,
+        stratumLabel: `L2 類別假設推論`,
+        priority: 84,
+        specificity: 2,
+        antecedentText: `IF compute_need IS 中高階算力 AND (mobility_need IS 高行動力需求 OR 標準均衡)`,
+        consequentText: `THEN category IS Ultrabook (輕薄商務)`,
+        cf: 0.82,
+        requires: [`compute_need:中高階算力與16GB+記憶體`, `mobility_or_balanced`],
+        op: `AND`,
+        produces: { key: `category`, val: `Ultrabook` }
+      },
+      {
+        id: `R11`,
+        stratum: `L2`,
+        stratumLabel: `L2 類別假設推論`,
+        priority: 91,
+        specificity: 2,
+        antecedentText: `IF gpu_need IS 獨立顯卡或高階統一記憶體 AND usage IS 影音剪輯/3D設計`,
+        consequentText: `THEN category IS Creator/Workstation (影音創作)`,
+        cf: 0.90,
+        requires: [`gpu_need:獨立顯卡或高階統一記憶體架構`, `usage_creator`],
+        op: `AND`,
+        produces: { key: `category`, val: `Creator/Workstation` }
+      },
+      {
+        id: `R12`,
+        stratum: `L2`,
+        stratumLabel: `L2 類別假設推論`,
+        priority: 78,
+        specificity: 2,
+        antecedentText: `IF tier_profile IS 旗艦專業級配備 AND (compute_need OR gpu_need 成立)`,
+        consequentText: `THEN category IS Creator/Workstation (影音創作)`,
+        cf: 0.80,
+        requires: [`tier_profile:旗艦專業級配備`, `compute_or_gpu`],
+        op: `AND`,
+        produces: { key: `category`, val: `Creator/Workstation` }
+      },
+      {
+        id: `R13`,
+        stratum: `L2`,
+        stratumLabel: `L2 類別假設推論`,
+        priority: 96,
+        specificity: 2,
+        antecedentText: `IF thermal_profile IS 滿血散熱電競規格 AND usage IS 3A遊戲電競`,
+        consequentText: `THEN category IS Gaming (電競效能)`,
+        cf: 0.95,
+        requires: [`thermal_profile:滿血散熱高更新率電競規格`, `usage_gaming`],
+        op: `AND`,
+        produces: { key: `category`, val: `Gaming` }
+      },
+      {
+        id: `R14`,
+        stratum: `L2`,
+        stratumLabel: `L2 類別假設推論`,
+        priority: 87,
+        specificity: 2,
+        antecedentText: `IF gpu_need IS 獨立顯卡或高階統一記憶體 AND usage IS 3A遊戲電競`,
+        consequentText: `THEN category IS Gaming (電競效能)`,
+        cf: 0.86,
+        requires: [`gpu_need:獨立顯卡或高階統一記憶體架構`, `usage_gaming`],
+        op: `AND`,
+        produces: { key: `category`, val: `Gaming` }
+      },
+
+      // Stratum 3: Frame Demons & Metarules (R15-R18)
+      {
+        id: `R15`,
+        stratum: `L3-Demon`,
+        stratumLabel: `L3 框架 Demon`,
+        priority: 98,
+        specificity: 1,
+        antecedentText: `IF instance.price > user.budget × 1.08 [WHEN CHANGED 預算守衛]`,
+        consequentText: `THEN budget_demon 觸發超支懲罰 CF`,
+        cf: -0.45,
+        produces: { key: `frame_modifier`, val: `超出預算懲罰` }
+      },
+      {
+        id: `R16`,
+        stratum: `L3-Demon`,
+        stratumLabel: `L3 框架 Demon`,
+        priority: 94,
+        specificity: 2,
+        antecedentText: `IF mobility_need IS 高行動力需求 AND instance.weight_kg > 1.50 [WHEN CHANGED 重量守衛]`,
+        consequentText: `THEN weight_demon 觸發過重懲罰 CF`,
+        cf: -0.35,
+        produces: { key: `frame_modifier`, val: `重量超標懲罰` }
+      },
+      {
+        id: `R17`,
+        stratum: `L3-Meta`,
+        stratumLabel: `L3 元規則 Metarule`,
+        priority: 75,
+        specificity: 2,
+        antecedentText: `IF instance.category IS Ultrabook AND instance.battery_hr >= 14.0`,
+        consequentText: `THEN frame_bonus 給予長效續航商務加權 CF`,
+        cf: 0.55,
+        produces: { key: `frame_modifier`, val: `長效續航商務加權` }
+      },
+      {
+        id: `R18`,
+        stratum: `L3-Meta`,
+        stratumLabel: `L3 元規則 Metarule`,
+        priority: 76,
+        specificity: 2,
+        antecedentText: `IF (instance.category IS Creator OR Gaming) AND instance.ram_gb >= 24`,
+        consequentText: `THEN frame_bonus 給予大容量記憶體專業加權 CF`,
+        cf: 0.50,
+        produces: { key: `frame_modifier`, val: `大容量記憶體專業加權` }
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const PRESETS = {
+      dev: { budget: 38000, weight: 1.25, perf: 65, usage: `dev` },
+      student: { budget: 22000, weight: 1.60, perf: 35, usage: `office` },
+      creator: { budget: 62000, weight: 1.75, perf: 88, usage: `creator` },
+      gamer: { budget: 48000, weight: 2.30, perf: 90, usage: `gaming` }
+    };
+
+    const appState = {
+      mode: `forward`,
+      activePreset: `dev`,
+      budget: 38000,
+      weight: 1.25,
+      perf: 65,
+      usage: `dev`,
+      conflictStrategy: `priority`,
+      bcGoal: `Ultrabook`,
+      bcAnswers: {}
+    };
+
+    let lastInferenceResult = null;
+    let bcSession = null;
+    let bcWhyVisible = false;
+
+    // =========================================================================
+    // 3. FUZZY LOGIC MEMBERSHIP FUNCTIONS (CH. 4)
+    // =========================================================================
+    function triMF(x, a, b, c) {
+      if (x <= a || x >= c) return 0;
+      if (x <= b) return (x - a) / (b - a);
+      return (c - x) / (c - b);
+    }
+
+    function leftShoulderMF(x, b, c) {
+      if (x <= b) return 1;
+      if (x >= c) return 0;
+      return (c - x) / (c - b);
+    }
+
+    function rightShoulderMF(x, a, b) {
+      if (x <= a) return 0;
+      if (x >= b) return 1;
+      return (x - a) / (b - a);
+    }
+
+    function fuzzifyInputs(budget, weight, perf) {
+      const fBudget = {
+        Low: leftShoulderMF(budget, 22000, 32000),
+        Medium: triMF(budget, 25000, 40000, 55000),
+        High: rightShoulderMF(budget, 48000, 60000)
+      };
+      const fWeight = {
+        UltraLight: leftShoulderMF(weight, 1.15, 1.45),
+        Balanced: triMF(weight, 1.30, 1.65, 2.05),
+        Heavy: rightShoulderMF(weight, 1.85, 2.25)
+      };
+      const fPerf = {
+        Basic: leftShoulderMF(perf, 25, 45),
+        Moderate: triMF(perf, 35, 55, 75),
+        Extreme: rightShoulderMF(perf, 65, 82)
+      };
+      return { budget: fBudget, weight: fWeight, perf: fPerf };
+    }
+
+    function dominantFuzzyLabel(muObj, labelsMap) {
+      let bestKey = null;
+      let bestVal = -1;
+      for (const k of Object.keys(muObj)) {
+        if (muObj[k] > bestVal) {
+          bestVal = muObj[k];
+          bestKey = k;
+        }
+      }
+      return { key: bestKey, label: labelsMap[bestKey] || bestKey, mu: bestVal };
+    }
+
+    // =========================================================================
+    // 4. MYCIN CERTAINTY FACTORS COMBINATION (CH. 3)
+    // =========================================================================
+    function combineCF(cf1, cf2) {
+      let result = 0;
+      let formulaName = ``;
+      let formulaDetail = ``;
+      if (cf1 >= 0 && cf2 >= 0) {
+        result = cf1 + cf2 * (1 - cf1);
+        formulaName = `雙正證據合併`;
+        formulaDetail = `${cf1.toFixed(3)} + ${cf2.toFixed(3)} × (1 − ${cf1.toFixed(3)}) = ${result.toFixed(3)}`;
+      } else if (cf1 <= 0 && cf2 <= 0) {
+        result = cf1 + cf2 * (1 + cf1);
+        formulaName = `雙負證據合併`;
+        formulaDetail = `${cf1.toFixed(3)} + (${cf2.toFixed(3)}) × (1 + ${cf1.toFixed(3)}) = ${result.toFixed(3)}`;
+      } else {
+        const denom = 1 - Math.min(Math.abs(cf1), Math.abs(cf2));
+        result = denom > 0 ? (cf1 + cf2) / denom : 0;
+        formulaName = `正負衝突合併 (Demon)`;
+        formulaDetail = `(${cf1.toFixed(3)} + (${cf2.toFixed(3)})) / (1 − min(|${cf1.toFixed(3)}|, |${cf2.toFixed(3)}|)) = ${result.toFixed(3)}`;
+      }
+      return { result: Math.max(-1, Math.min(1, result)), formulaName, formulaDetail };
+    }
+
+    function interpretCF(cf) {
+      if (cf >= 0.85) return `極高度確信 (Almost Certainly)`;
+      if (cf >= 0.60) return `相當確信 (Probably+)`;
+      if (cf >= 0.35) return `傾向支持 (Maybe+)`;
+      if (cf > 0.05) return `微弱支持 (Weak Support)`;
+      if (cf >= -0.20) return `不確定 (Unknown / Neutral)`;
+      if (cf >= -0.60) return `傾向不推薦 (Maybe Not)`;
+      return `強烈不推薦 (Probably Not)`;
+    }
+
+    // =========================================================================
+    // 5. FORWARD CHAINING INFERENCE ENGINE + CONFLICT RESOLUTION (CH. 2)
+    // =========================================================================
+    function getConditionStrength(condKey, fuzzy, usage, wm) {
+      switch (condKey) {
+        case `budget_Low`: return fuzzy.budget.Low;
+        case `budget_Medium`: return fuzzy.budget.Medium;
+        case `budget_High`: return fuzzy.budget.High;
+        case `budget_Medium_or_High`: return Math.max(fuzzy.budget.Medium, fuzzy.budget.High);
+        case `weight_UltraLight`: return fuzzy.weight.UltraLight;
+        case `weight_Balanced`: return fuzzy.weight.Balanced;
+        case `weight_Heavy`: return fuzzy.weight.Heavy;
+        case `weight_Heavy_or_Balanced`: return Math.max(fuzzy.weight.Heavy, fuzzy.weight.Balanced);
+        case `perf_Basic`: return fuzzy.perf.Basic;
+        case `perf_Moderate`: return fuzzy.perf.Moderate;
+        case `perf_Extreme`: return fuzzy.perf.Extreme;
+        case `perf_Moderate_or_Extreme`: return Math.max(fuzzy.perf.Moderate, fuzzy.perf.Extreme);
+        case `perf_Basic_or_Moderate`: return Math.max(fuzzy.perf.Basic, fuzzy.perf.Moderate);
+        case `usage_office`: return usage === `office` ? 1.0 : 0.0;
+        case `usage_dev`: return usage === `dev` ? 1.0 : 0.0;
+        case `usage_creator`: return usage === `creator` ? 1.0 : 0.0;
+        case `usage_gaming`: return usage === `gaming` ? 1.0 : 0.0;
+        case `office_basic_combo`: return Math.min(usage === `office` ? 1.0 : 0.0, fuzzy.perf.Basic);
+        case `mobility_or_balanced`: {
+          const mob = wm[`mobility_need:高行動力需求`] ? wm[`mobility_need:高行動力需求`].cf : 0;
+          return Math.max(mob, fuzzy.weight.Balanced);
+        }
+        case `compute_or_gpu`: {
+          const c1 = wm[`compute_need:中高階算力與16GB+記憶體`] ? wm[`compute_need:中高階算力與16GB+記憶體`].cf : 0;
+          const c2 = wm[`gpu_need:獨立顯卡或高階統一記憶體架構`] ? wm[`gpu_need:獨立顯卡或高階統一記憶體架構`].cf : 0;
+          return Math.max(c1, c2);
+        }
+        default: {
+          if (wm[condKey]) return wm[condKey].cf;
+          return 0.0;
+        }
+      }
+    }
+
+    function getConditionRecency(condKey, wm) {
+      if (wm[condKey]) return wm[condKey].timeTag;
+      return 0;
+    }
+
+    function sortConflictSet(conflictSet, strategy) {
+      return [...conflictSet].sort((a, b) => {
+        if (strategy === `priority`) {
+          return b.rule.priority - a.rule.priority;
+        }
+        if (strategy === `specificity`) {
+          if (b.rule.specificity !== a.rule.specificity) {
+            return b.rule.specificity - a.rule.specificity;
+          }
+          return b.rule.priority - a.rule.priority;
+        }
+        if (strategy === `recency`) {
+          if (b.maxTimeTag !== a.maxTimeTag) {
+            return b.maxTimeTag - a.maxTimeTag;
+          }
+          return b.rule.priority - a.rule.priority;
+        }
+        return 0;
+      });
+    }
+
+    function runForwardInference() {
+      const budget = appState.budget;
+      const weight = appState.weight;
+      const perf = appState.perf;
+      const usage = appState.usage;
+      const strategy = appState.conflictStrategy;
+
+      const fuzzy = fuzzifyInputs(budget, weight, perf);
+
+      // Cycle 0 Working Memory
+      let timeCounter = 1;
+      const wm = {};
+      function addFact(factId, label, cf, sourceRule) {
+        if (wm[factId]) {
+          const comb = combineCF(wm[factId].cf, cf);
+          wm[factId].cf = comb.result;
+          wm[factId].timeTag = timeCounter++;
+          wm[factId].sources.push({ ruleId: sourceRule, deltaCF: cf, combined: comb });
+          return comb;
+        } else {
+          wm[factId] = {
+            id: factId,
+            label,
+            cf,
+            timeTag: timeCounter++,
+            sources: [{ ruleId: sourceRule, deltaCF: cf, combined: null }]
+          };
+          return null;
+        }
+      }
+
+      // Seed fuzzy & crisp inputs in WM
+      if (fuzzy.budget.Low > 0) addFact(`fuzzy_budget_low`, `budget IS 平價 (μ=${fuzzy.budget.Low.toFixed(2)})`, fuzzy.budget.Low, `INPUT`);
+      if (fuzzy.budget.Medium > 0) addFact(`fuzzy_budget_med`, `budget IS 中階 (μ=${fuzzy.budget.Medium.toFixed(2)})`, fuzzy.budget.Medium, `INPUT`);
+      if (fuzzy.budget.High > 0) addFact(`fuzzy_budget_high`, `budget IS 高階 (μ=${fuzzy.budget.High.toFixed(2)})`, fuzzy.budget.High, `INPUT`);
+      if (fuzzy.weight.UltraLight > 0) addFact(`fuzzy_weight_ul`, `portability IS 極致輕薄 (μ=${fuzzy.weight.UltraLight.toFixed(2)})`, fuzzy.weight.UltraLight, `INPUT`);
+      if (fuzzy.weight.Balanced > 0) addFact(`fuzzy_weight_bal`, `portability IS 標準均衡 (μ=${fuzzy.weight.Balanced.toFixed(2)})`, fuzzy.weight.Balanced, `INPUT`);
+      if (fuzzy.weight.Heavy > 0) addFact(`fuzzy_weight_hvy`, `portability IS 桌面替代 (μ=${fuzzy.weight.Heavy.toFixed(2)})`, fuzzy.weight.Heavy, `INPUT`);
+      if (fuzzy.perf.Basic > 0) addFact(`fuzzy_perf_bas`, `perf IS 文書基礎 (μ=${fuzzy.perf.Basic.toFixed(2)})`, fuzzy.perf.Basic, `INPUT`);
+      if (fuzzy.perf.Moderate > 0) addFact(`fuzzy_perf_mod`, `perf IS 多工進階 (μ=${fuzzy.perf.Moderate.toFixed(2)})`, fuzzy.perf.Moderate, `INPUT`);
+      if (fuzzy.perf.Extreme > 0) addFact(`fuzzy_perf_ext`, `perf IS 重度效能 (μ=${fuzzy.perf.Extreme.toFixed(2)})`, fuzzy.perf.Extreme, `INPUT`);
+      addFact(`usage_${usage}`, `usage IS ${USAGE_LABELS[usage]}`, 1.0, `INPUT`);
+
+      const firedRuleMap = {};
+      const cycles = [];
+      const categoryCFSteps = {
+        'Ultrabook': [],
+        'Student/Value': [],
+        'Creator/Workstation': [],
+        'Gaming': []
+      };
+
+      // Cycle 1 & Cycle 2: Match-Fire Loop for L1 & L2 Rules (R01-R14)
+      const kbRules = RULES_KB.filter(r => r.stratum === `L1` || r.stratum === `L2`);
+      const usedRules = new Set();
+
+      for (let cycleNum = 1; cycleNum <= 4; cycleNum++) {
+        const conflictSet = [];
+        for (const rule of kbRules) {
+          if (usedRules.has(rule.id)) continue;
+          const strengths = rule.requires.map(req => getConditionStrength(req, fuzzy, usage, wm));
+          const premiseCF = rule.op === `AND` ? Math.min(...strengths) : Math.max(...strengths);
+          if (premiseCF > 0.01) {
+            const maxTimeTag = Math.max(...rule.requires.map(req => getConditionRecency(req, wm)), 1);
+            conflictSet.push({ rule, premiseCF, strengths, maxTimeTag });
+          }
+        }
+
+        if (conflictSet.length === 0) break;
+
+        const ordered = sortConflictSet(conflictSet, strategy);
+        const cycleLog = {
+          cycle: cycleNum,
+          conflictSetIds: ordered.map(x => `${x.rule.id}(P=${x.rule.priority},S=${x.rule.specificity})`),
+          fired: []
+        };
+
+        // Fire all rules in ordered conflict set for this stratum wave (recording exact resolution order)
+        for (const item of ordered) {
+          usedRules.add(item.rule.id);
+          const netCF = item.premiseCF * item.rule.cf;
+          const factKey = `${item.rule.produces.key}:${item.rule.produces.val}`;
+          const combInfo = addFact(factKey, `${item.rule.produces.key} = ${item.rule.produces.val}`, netCF, item.rule.id);
+
+          firedRuleMap[item.rule.id] = {
+            premiseCF: item.premiseCF,
+            netCF,
+            status: `FIRED`,
+            cycle: cycleNum
+          };
+
+          if (item.rule.produces.key === `category`) {
+            categoryCFSteps[item.rule.produces.val].push({
+              ruleId: item.rule.id,
+              premiseCF: item.premiseCF,
+              ruleCF: item.rule.cf,
+              netCF,
+              combined: combInfo
+            });
+          }
+
+          cycleLog.fired.push({
+            ruleId: item.rule.id,
+            stratumLabel: item.rule.stratumLabel,
+            premiseCF: item.premiseCF,
+            ruleCF: item.rule.cf,
+            netCF,
+            factAdded: `${item.rule.produces.key} = ${item.rule.produces.val}`,
+            combined: combInfo
+          });
+        }
+        cycles.push(cycleLog);
+      }
+
+      // Compute final Category CFs
+      const categoryCF = {};
+      for (const cat of Object.keys(categoryCFSteps)) {
+        const fact = wm[`category:${cat}`];
+        categoryCF[cat] = fact ? fact.cf : 0;
+      }
+
+      // Cycle 3: Evaluate 8 Laptop Frame Instances with Demons (R15-R16) & Metarules (R17-R18)
+      const mobilityActive = wm[`mobility_need:高行動力需求`] && wm[`mobility_need:高行動力需求`].cf > 0.25;
+      const frameDemonSummary = { R15: [], R16: [], R17: [], R18: [] };
+
+      const rankedLaptops = LAPTOP_FRAMES.map(laptop => {
+        const baseCF = categoryCF[laptop.category] || 0;
+        let currentCF = baseCF;
+        const cfLog = [
+          {
+            step: `類別基礎假設 (${laptop.category})`,
+            ruleId: categoryCFSteps[laptop.category].map(s => s.ruleId).join(` + `) || `無直接類別命中`,
+            deltaCF: baseCF,
+            cfAfter: currentCF,
+            formula: `初始假設基礎 CF = ${baseCF.toFixed(3)}`
+          }
+        ];
+        const triggeredFrameRules = [];
+
+        // R15: Budget Guard Demon
+        if (laptop.price > budget * 1.08) {
+          const r15 = RULES_KB.find(r => r.id === `R15`);
+          const comb = combineCF(currentCF, r15.cf);
+          currentCF = comb.result;
+          triggeredFrameRules.push(`R15`);
+          frameDemonSummary.R15.push(laptop.id);
+          cfLog.push({
+            step: `Budget Demon 超支懲罰 (售價 ${laptop.price.toLocaleString()} > ${Math.round(budget * 1.08).toLocaleString()})`,
+            ruleId: `R15`,
+            deltaCF: r15.cf,
+            cfAfter: currentCF,
+            formula: comb.formulaDetail
+          });
+        }
+
+        // R16: Weight Guard Demon
+        if (mobilityActive && laptop.weight_kg > 1.50) {
+          const r16 = RULES_KB.find(r => r.id === `R16`);
+          const comb = combineCF(currentCF, r16.cf);
+          currentCF = comb.result;
+          triggeredFrameRules.push(`R16`);
+          frameDemonSummary.R16.push(laptop.id);
+          cfLog.push({
+            step: `Weight Demon 重量超標 (${laptop.weight_kg.toFixed(2)}kg > 1.50kg)`,
+            ruleId: `R16`,
+            deltaCF: r16.cf,
+            cfAfter: currentCF,
+            formula: comb.formulaDetail
+          });
+        }
+
+        // R17: Ultrabook Battery Metarule
+        if (laptop.category === `Ultrabook` && laptop.battery_hr >= 14.0 && baseCF > 0) {
+          const r17 = RULES_KB.find(r => r.id === `R17`);
+          const comb = combineCF(currentCF, r17.cf);
+          currentCF = comb.result;
+          triggeredFrameRules.push(`R17`);
+          frameDemonSummary.R17.push(laptop.id);
+          cfLog.push({
+            step: `Metarule 長效續航加權 (${laptop.battery_hr}hr ≥ 14hr)`,
+            ruleId: `R17`,
+            deltaCF: r17.cf,
+            cfAfter: currentCF,
+            formula: comb.formulaDetail
+          });
+        }
+
+        // R18: Creator/Gaming High RAM Metarule
+        if ((laptop.category === `Creator/Workstation` || laptop.category === `Gaming`) && laptop.ram_gb >= 24 && baseCF > 0) {
+          const r18 = RULES_KB.find(r => r.id === `R18`);
+          const comb = combineCF(currentCF, r18.cf);
+          currentCF = comb.result;
+          triggeredFrameRules.push(`R18`);
+          frameDemonSummary.R18.push(laptop.id);
+          cfLog.push({
+            step: `Metarule 大容量記憶體加權 (${laptop.ram_gb}GB ≥ 24GB)`,
+            ruleId: `R18`,
+            deltaCF: r18.cf,
+            cfAfter: currentCF,
+            formula: comb.formulaDetail
+          });
+        }
+
+        // WHEN NEEDED Frame Methods
+        const valueRatio = (laptop.perf_score * 1000) / laptop.price;
+        const portabilityIndex = Math.max(0, Math.min(100, Math.round(100 - (laptop.weight_kg - 0.9) * 52)));
+
+        // Continuous spec fit tie-breaker (0 to 100%)
+        const budgetFit = laptop.price <= budget ? 1.0 : Math.max(0, 1 - (laptop.price - budget) / (budget * 0.5));
+        const weightFit = laptop.weight_kg <= weight ? 1.0 : Math.max(0, 1 - (laptop.weight_kg - weight) / 1.0);
+        const perfFit = laptop.perf_score >= perf ? 1.0 : Math.max(0, laptop.perf_score / perf);
+        const specFitPct = Math.round((budgetFit * 0.40 + weightFit * 0.30 + perfFit * 0.30) * 100);
+
+        // Ranking composite ensures ties within same CF sort by exact spec alignment
+        const compositeScore = currentCF * 100 + specFitPct * 0.08;
+
+        return {
+          ...laptop,
+          baseCF,
+          finalCF: currentCF,
+          specFitPct,
+          compositeScore,
+          valueRatio,
+          portabilityIndex,
+          triggeredFrameRules,
+          cfLog
+        };
+      }).sort((a, b) => b.compositeScore - a.compositeScore);
+
+      // Update firedRuleMap for L3 rules
+      for (const rId of [`R15`, `R16`, `R17`, `R18`]) {
+        if (frameDemonSummary[rId].length > 0) {
+          firedRuleMap[rId] = {
+            premiseCF: 1.0,
+            netCF: RULES_KB.find(r => r.id === rId).cf,
+            status: `FIRED`,
+            cycle: 3,
+            targets: frameDemonSummary[rId]
+          };
+        }
+      }
+
+      return {
+        fuzzy,
+        wm,
+        cycles,
+        categoryCF,
+        categoryCFSteps,
+        rankedLaptops,
+        firedRuleMap,
+        frameDemonSummary
+      };
+    }
+
+    // =========================================================================
+    // 6. BACKWARD CHAINING GOAL-DRIVEN ENGINE + WHY EXPLANATION (CH. 2)
+    // =========================================================================
+    const BC_QUESTIONS = {
+      budget_tier: {
+        id: `budget_tier`,
+        prompt: `請問您的筆電購機預算落在哪個區間？`,
+        factName: `budget (預算區間)`,
+        options: [
+          { label: `NT$ 15,000 – 28,000（平價入門）`, sets: { budget_Low: 0.95, budget_Medium: 0.15, budget_High: 0 } },
+          { label: `NT$ 28,001 – 50,000（中階主流）`, sets: { budget_Low: 0, budget_Medium: 0.90, budget_High: 0.10 } },
+          { label: `NT$ 50,001 – 80,000（高階旗艦）`, sets: { budget_Low: 0, budget_Medium: 0.20, budget_High: 0.95 } }
+        ]
+      },
+      weight_pref: {
+        id: `weight_pref`,
+        prompt: `請問您對筆電日常攜帶重量的敏感度為何？`,
+        factName: `portability (攜帶重量偏好)`,
+        options: [
+          { label: `常需通勤外出，追求極致輕薄（≤ 1.35 kg）`, sets: { weight_UltraLight: 0.92, weight_Balanced: 0.15, weight_Heavy: 0 } },
+          { label: `偶爾攜帶，標準均衡即可（1.4 – 1.9 kg）`, sets: { weight_UltraLight: 0.10, weight_Balanced: 0.90, weight_Heavy: 0.10 } },
+          { label: `定點使用為主，能接受桌機替代重量（≥ 2.0 kg）`, sets: { weight_UltraLight: 0, weight_Balanced: 0.15, weight_Heavy: 0.95 } }
+        ]
+      },
+      usage_type: {
+        id: `usage_type`,
+        prompt: `請問您購買這台筆電最主要的核心用途為何？`,
+        factName: `usage (主要使用情境)`,
+        options: [
+          { label: `文書辦公 / 報告撰寫 / 線上課程`, sets: { usage_selected: `office` } },
+          { label: `程式開發 / 系統編譯 / 數據分析`, sets: { usage_selected: `dev` } },
+          { label: `影音剪輯 / 平面或 3D 設計渲染`, sets: { usage_selected: `creator` } },
+          { label: `3A 大作遊戲 / 高幀率電競對戰`, sets: { usage_selected: `gaming` } }
+        ]
+      },
+      perf_tier: {
+        id: `perf_tier`,
+        prompt: `請問您預期的運算效能與多工負載需求程度？`,
+        factName: `perf (運算效能需求)`,
+        options: [
+          { label: `文書基礎即可（瀏覽器、Office、影音串流）`, sets: { perf_Basic: 0.95, perf_Moderate: 0.10, perf_Extreme: 0 } },
+          { label: `多工進階（IDE、虛擬機、中度數據運算）`, sets: { perf_Basic: 0, perf_Moderate: 0.90, perf_Extreme: 0.15 } },
+          { label: `重度極致效能（GPU 渲染、3D、3A 遊戲滿載）`, sets: { perf_Basic: 0, perf_Moderate: 0.25, perf_Extreme: 0.95 } }
+        ]
+      }
+    };
+
+    const GOAL_RULE_MAP = {
+      'Ultrabook': {
+        rules: [`R09`, `R10`],
+        subgoalOrder: [
+          { q: `weight_pref`, viaRule: `R02`, parentRule: `R09`, subgoalLabel: `mobility_need = 高行動力需求` },
+          { q: `budget_tier`, viaRule: `R02`, parentRule: `R09`, subgoalLabel: `mobility_need = 高行動力需求` },
+          { q: `usage_type`, viaRule: `R09`, parentRule: `R09`, subgoalLabel: `usage = 文書辦公 / 程式開發` },
+          { q: `perf_tier`, viaRule: `R03`, parentRule: `R10`, subgoalLabel: `compute_need = 中高階算力` }
+        ]
+      },
+      'Student/Value': {
+        rules: [`R07`, `R08`],
+        subgoalOrder: [
+          { q: `budget_tier`, viaRule: `R01`, parentRule: `R07`, subgoalLabel: `tier_profile = 經濟實用型` },
+          { q: `usage_type`, viaRule: `R01`, parentRule: `R07`, subgoalLabel: `tier_profile = 經濟實用型` },
+          { q: `perf_tier`, viaRule: `R07`, parentRule: `R07`, subgoalLabel: `perf = 文書基礎 / 多工進階` }
+        ]
+      },
+      'Creator/Workstation': {
+        rules: [`R11`, `R12`],
+        subgoalOrder: [
+          { q: `usage_type`, viaRule: `R04`, parentRule: `R11`, subgoalLabel: `gpu_need = 獨立顯卡或高階統一記憶體` },
+          { q: `perf_tier`, viaRule: `R04`, parentRule: `R11`, subgoalLabel: `gpu_need = 獨立顯卡或高階統一記憶體` },
+          { q: `budget_tier`, viaRule: `R06`, parentRule: `R12`, subgoalLabel: `tier_profile = 旗艦專業級配備` }
+        ]
+      },
+      'Gaming': {
+        rules: [`R13`, `R14`],
+        subgoalOrder: [
+          { q: `usage_type`, viaRule: `R13`, parentRule: `R13`, subgoalLabel: `usage = 3A 遊戲電競` },
+          { q: `weight_pref`, viaRule: `R05`, parentRule: `R13`, subgoalLabel: `thermal_profile = 滿血散熱電競規格` },
+          { q: `perf_tier`, viaRule: `R04`, parentRule: `R14`, subgoalLabel: `gpu_need = 獨立顯卡架構` }
+        ]
+      }
+    };
+
+    function evaluateBackwardState() {
+      const goal = appState.bcGoal;
+      const ans = appState.bcAnswers || {};
+      const plan = GOAL_RULE_MAP[goal];
+
+      // Build synthetic fuzzy + usage from BC answers
+      const bcFuzzy = {
+        budget: { Low: ans.budget_Low || 0, Medium: ans.budget_Medium || 0, High: ans.budget_High || 0 },
+        weight: { UltraLight: ans.weight_UltraLight || 0, Balanced: ans.weight_Balanced || 0, Heavy: ans.weight_Heavy || 0 },
+        perf: { Basic: ans.perf_Basic || 0, Moderate: ans.perf_Moderate || 0, Extreme: ans.perf_Extreme || 0 }
+      };
+      const bcUsage = ans.usage_selected || null;
+
+      // Determine next unanswered step in subgoalOrder
+      let nextStep = null;
+      const askedKeys = Object.keys(ans).filter(k => k.startsWith(`answered_`));
+      for (const step of plan.subgoalOrder) {
+        if (!ans[`answered_${step.q}`]) {
+          nextStep = step;
+          break;
+        }
+      }
+
+      // Compute which rules can already be evaluated
+      const wm = {};
+      const fired = [];
+      if (ans.answered_budget_tier && ans.answered_weight_pref && ans.answered_usage_type) {
+        // Check L1 rules with current known facts
+        const l1Rules = RULES_KB.filter(r => r.stratum === `L1`);
+        for (const r of l1Rules) {
+          const strengths = r.requires.map(req => getConditionStrength(req, bcFuzzy, bcUsage, wm));
+          const pCF = r.op === `AND` ? Math.min(...strengths) : Math.max(...strengths);
+          if (pCF > 0.05) {
+            const netCF = pCF * r.cf;
+            const fk = `${r.produces.key}:${r.produces.val}`;
+            wm[fk] = { cf: wm[fk] ? combineCF(wm[fk].cf, netCF).result : netCF };
+            fired.push({ ruleId: r.id, produces: fk, netCF });
+          }
+        }
+      }
+
+      // Evaluate target goal L2 rules once all steps answered
+      let finished = nextStep === null;
+      let goalCF = 0;
+      const goalFired = [];
+      if (finished) {
+        const l1Rules = RULES_KB.filter(r => r.stratum === `L1`);
+        const fullWM = {};
+        for (const r of l1Rules) {
+          const strengths = r.requires.map(req => getConditionStrength(req, bcFuzzy, bcUsage, fullWM));
+          const pCF = r.op === `AND` ? Math.min(...strengths) : Math.max(...strengths);
+          if (pCF > 0.05) {
+            const netCF = pCF * r.cf;
+            const fk = `${r.produces.key}:${r.produces.val}`;
+            fullWM[fk] = { cf: fullWM[fk] ? combineCF(fullWM[fk].cf, netCF).result : netCF, timeTag: 1 };
+            goalFired.push({ ruleId: r.id, produces: `${r.produces.key} = ${r.produces.val}`, netCF });
+          }
+        }
+        for (const rId of plan.rules) {
+          const r = RULES_KB.find(x => x.id === rId);
+          const strengths = r.requires.map(req => getConditionStrength(req, bcFuzzy, bcUsage, fullWM));
+          const pCF = r.op === `AND` ? Math.min(...strengths) : Math.max(...strengths);
+          if (pCF > 0.05) {
+            const netCF = pCF * r.cf;
+            goalCF = goalCF > 0 ? combineCF(goalCF, netCF).result : netCF;
+            goalFired.push({ ruleId: r.id, produces: `目標類別 = ${goal}`, netCF });
+          }
+        }
+      }
+
+      return { goal, plan, nextStep, finished, goalCF, goalFired, askedCount: askedKeys.length };
+    }
+
+    // =========================================================================
+    // 7. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderFuzzyCharts(fuzzy) {
+      renderSingleFuzzySVG(`svg-fuzzy-budget`, `mu-table-budget`, appState.budget, 15000, 80000, `NT$`, [
+        { label: `平價 Low`, color: `var(--data-1)`, mu: fuzzy.budget.Low, pts: [[15000, 1], [22000, 1], [32000, 0]] },
+        { label: `中階 Medium`, color: `var(--data-2)`, mu: fuzzy.budget.Medium, pts: [[25000, 0], [40000, 1], [55000, 0]] },
+        { label: `高階 High`, color: `var(--data-3)`, mu: fuzzy.budget.High, pts: [[48000, 0], [60000, 1], [80000, 1]] }
+      ]);
+
+      renderSingleFuzzySVG(`svg-fuzzy-weight`, `mu-table-weight`, appState.weight, 0.90, 2.80, `kg`, [
+        { label: `極致輕薄 UltraLight`, color: `var(--data-1)`, mu: fuzzy.weight.UltraLight, pts: [[0.90, 1], [1.15, 1], [1.45, 0]] },
+        { label: `標準均衡 Balanced`, color: `var(--data-2)`, mu: fuzzy.weight.Balanced, pts: [[1.30, 0], [1.65, 1], [2.05, 0]] },
+        { label: `桌面替代 Heavy`, color: `var(--data-3)`, mu: fuzzy.weight.Heavy, pts: [[1.85, 0], [2.25, 1], [2.80, 1]] }
+      ]);
+
+      renderSingleFuzzySVG(`svg-fuzzy-perf`, `mu-table-perf`, appState.perf, 1, 100, `分`, [
+        { label: `文書基礎 Basic`, color: `var(--data-1)`, mu: fuzzy.perf.Basic, pts: [[1, 1], [25, 1], [45, 0]] },
+        { label: `多工進階 Moderate`, color: `var(--data-2)`, mu: fuzzy.perf.Moderate, pts: [[35, 0], [55, 1], [75, 0]] },
+        { label: `重度效能 Extreme`, color: `var(--data-3)`, mu: fuzzy.perf.Extreme, pts: [[65, 0], [82, 1], [100, 1]] }
+      ]);
+
+      const elB = document.getElementById(`fuzzy-val-budget`);
+      if (elB) elB.textContent = `NT$ ${appState.budget.toLocaleString()}`;
+      const elW = document.getElementById(`fuzzy-val-weight`);
+      if (elW) elW.textContent = `${appState.weight.toFixed(2)} kg`;
+      const elP = document.getElementById(`fuzzy-val-perf`);
+      if (elP) elP.textContent = `${appState.perf} 分`;
+
+      // Update badges next to sliders
+      const domB = dominantFuzzyLabel(fuzzy.budget, { Low: `平價入門`, Medium: `中階主流`, High: `高階旗艦` });
+      const domW = dominantFuzzyLabel(fuzzy.weight, { UltraLight: `極致輕薄`, Balanced: `標準均衡`, Heavy: `桌面替代` });
+      const domP = dominantFuzzyLabel(fuzzy.perf, { Basic: `文書基礎`, Moderate: `多工進階`, Extreme: `重度效能` });
+
+      const bBadge = document.getElementById(`badge-budget-fuzzy`);
+      if (bBadge) bBadge.textContent = `${domB.label} μ=${domB.mu.toFixed(2)}`;
+      const wBadge = document.getElementById(`badge-weight-fuzzy`);
+      if (wBadge) wBadge.textContent = `${domW.label} μ=${domW.mu.toFixed(2)}`;
+      const pBadge = document.getElementById(`badge-perf-fuzzy`);
+      if (pBadge) pBadge.textContent = `${domP.label} μ=${domP.mu.toFixed(2)}`;
+    }
+
+    function renderSingleFuzzySVG(svgId, tableId, crispVal, minX, maxX, unit, curves) {
+      const wrap = document.getElementById(svgId);
+      const tbl = document.getElementById(tableId);
+      if (!wrap || !tbl) return;
+
+      const W = 320;
+      const H = 140;
+      const padL = 28;
+      const padR = 12;
+      const padT = 14;
+      const padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const toX = x => padL + ((x - minX) / (maxX - minX)) * plotW;
+      const toY = y => padT + (1 - y) * plotH;
+
+      let paths = ``;
+      let dots = ``;
+      curves.forEach(c => {
+        const dStr = c.pts.map((p, idx) => `${idx === 0 ? `M` : `L`} ${toX(p[0]).toFixed(1)} ${toY(p[1]).toFixed(1)}`).join(` `);
+        paths += `<path d="${dStr}" fill="none" stroke="${c.color}" stroke-width="2" />`;
+        if (c.mu > 0) {
+          dots += `<circle cx="${toX(crispVal).toFixed(1)}" cy="${toY(c.mu).toFixed(1)}" r="4" fill="${c.color}" stroke="var(--background)" stroke-width="1.5" />`;
+        }
+      });
+
+      const cx = toX(crispVal).toFixed(1);
+      const midX = ((minX + maxX) / 2);
+      const fmtTick = v => unit === `NT$` ? `${Math.round(v / 1000)}k` : (unit === `kg` ? v.toFixed(1) : Math.round(v));
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="140" role="img" aria-label="模糊隸屬函數曲線圖">
+          <line x1="${padL}" y1="${toY(0)}" x2="${W - padR}" y2="${toY(0)}" stroke="var(--outline)" stroke-width="1" />
+          <line x1="${padL}" y1="${toY(0.5)}" x2="${W - padR}" y2="${toY(0.5)}" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${toY(1)}" x2="${W - padR}" y2="${toY(1)}" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3,3" />
+          <text x="4" y="${toY(1) + 4}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">1.0</text>
+          <text x="4" y="${toY(0.5) + 4}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">0.5</text>
+          <text x="4" y="${toY(0) + 4}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">0.0</text>
+          ${paths}
+          <line x1="${cx}" y1="${padT - 4}" x2="${cx}" y2="${toY(0)}" stroke="var(--on-surface)" stroke-width="1.5" stroke-dasharray="4,2" />
+          ${dots}
+          <text x="${padL}" y="${H - 6}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">${fmtTick(minX)}</text>
+          <text x="${toX(midX).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">${fmtTick(midX)}</text>
+          <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">${fmtTick(maxX)}</text>
+        </svg>
+      `;
+
+      tbl.innerHTML = curves.map(c => `
+        <div class="mu-row">
+          <span>${c.label}</span>
+          <strong style="color:${c.mu > 0 ? c.color : `var(--on-surface-variant)`}">μ = ${c.mu.toFixed(2)}</strong>
+        </div>
+      `).join(``);
+    }
+
+    function renderRecommendations(res) {
+      const container = document.getElementById(`recommendation-list`);
+      if (!container) return;
+
+      container.innerHTML = res.rankedLaptops.map((item, idx) => {
+        const isTop = idx === 0;
+        const hasDemon = item.triggeredFrameRules.includes(`R15`) || item.triggeredFrameRules.includes(`R16`);
+        const cfSign = item.finalCF >= 0 ? `+` : ``;
+        const cfClass = item.finalCF >= 0.35 ? `cf-positive` : (item.finalCF < 0 ? `cf-negative` : ``);
+
+        const ruleTags = item.triggeredFrameRules.length > 0
+          ? item.triggeredFrameRules.map(rid => {
+              const isNeg = rid === `R15` || rid === `R16`;
+              return `<span class="tag ${isNeg ? `tag-error` : `tag-positive`}">${rid} ${isNeg ? `Demon懲罰` : `Metarule加權`}</span>`;
+            }).join(` `)
+          : `<span class="tag tag-neutral">無額外 Demon / 加權觸發</span>`;
+
+        return `
+          <article class="rank-card ${isTop ? `is-top` : ``} ${hasDemon ? `is-penalized` : ``}">
+            <div class="rank-num">#${idx + 1}</div>
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap: var(--space-xs);">
+                <span class="mono-code">${item.id}</span>
+                <strong style="font-size: 1.0625rem;">${item.brand} ${item.model}</strong>
+                <span class="tag">${CATEGORY_LABELS[item.category]}</span>
+              </div>
+              <p class="helper-text" style="margin-top:4px;">${item.summary}</p>
+              <div class="spec-inline">
+                <span><strong>NT$ ${item.price.toLocaleString()}</strong></span>
+                <span>重量 <strong>${item.weight_kg.toFixed(2)} kg</strong></span>
+                <span>${item.cpu}</span>
+                <span>${item.gpu}</span>
+                <span>${item.ram_gb}GB / ${item.ssd_gb >= 1024 ? `1TB` : `${item.ssd_gb}GB`}</span>
+                <span>續航 ${item.battery_hr}hr</span>
+              </div>
+            </div>
+            <div class="score-col">
+              <div class="mono-label">最終 CF</div>
+              <div class="cf-readout ${cfClass}">${cfSign}${item.finalCF.toFixed(3)}</div>
+              <div class="mono-label">規格契合度 ${item.specFitPct}%</div>
+            </div>
+            <div class="rank-rules-strip">
+              <div style="display:flex; flex-wrap:wrap; gap: 4px; align-items:center;">
+                <span class="mono-label">框架觸發：</span>${ruleTags}
+              </div>
+              <a href="#sec-trace" class="mono-label" style="color: var(--primary); text-decoration:none;" onclick="highlightInstanceCF('${item.id}')">檢視 CF 推導算式 →</a>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      // Summary banner
+      const top = res.rankedLaptops[0];
+      const summaryEl = document.getElementById(`forward-summary-text`);
+      if (summaryEl && top) {
+        const firedCount = Object.keys(res.firedRuleMap).length;
+        summaryEl.innerHTML = `推論完成：依「<strong>${CONFLICT_LABELS[appState.conflictStrategy]}</strong>」執行 <strong>${res.cycles.length}</strong> 個 Match-Fire 週期，共觸發 <strong>${firedCount} 條規則</strong>。首選推薦為 <strong>${top.brand} ${top.model}</strong>（合成 CF = <strong>${top.finalCF >= 0 ? `+` : ``}${top.finalCF.toFixed(3)}</strong>，${interpretCF(top.finalCF)}）。`;
+      }
+    }
+
+    function renderHowTraceAndCF(res) {
+      // 1. SVG Inference Chain Diagram
+      const svgBox = document.getElementById(`svg-inference-chain`);
+      if (svgBox) {
+        const l1Fired = res.cycles[0] ? res.cycles[0].fired : [];
+        const l2Fired = res.cycles[1] ? res.cycles[1].fired : [];
+        const topLap = res.rankedLaptops[0];
+
+        const l1Text = l1Fired.length > 0 ? l1Fired.map(f => f.ruleId).join(`, `) : `無L1規則`;
+        const l2Text = l2Fired.length > 0 ? l2Fired.map(f => f.ruleId).join(`, `) : `無L2規則`;
+        const l3Text = topLap && topLap.triggeredFrameRules.length > 0 ? topLap.triggeredFrameRules.join(`, `) : `無Demon修正`;
+
+        svgBox.innerHTML = `
+          <svg viewBox="0 0 560 190" width="100%" height="190" role="img" aria-label="How 推論鏈流程圖">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+              </marker>
+            </defs>
+            <!-- Node 1: Inputs & Fuzzification -->
+            <rect x="8" y="24" width="118" height="140" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1" />
+            <text x="16" y="44" font-family="var(--font-label)" font-size="10" fill="var(--primary)">CYCLE 0 · 模糊化</text>
+            <text x="16" y="66" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">預算 NT$${Math.round(appState.budget / 1000)}k</text>
+            <text x="16" y="88" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">重量 ${appState.weight.toFixed(2)} kg</text>
+            <text x="16" y="110" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">效能 ${appState.perf} 分</text>
+            <text x="16" y="132" font-family="var(--font-body)" font-size="10" fill="var(--on-surface-variant)">${USAGE_LABELS[appState.usage].slice(0, 7)}</text>
+
+            <line x1="126" y1="94" x2="152" y2="94" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <!-- Node 2: L1 Rules -->
+            <rect x="156" y="34" width="116" height="120" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.5" />
+            <text x="164" y="54" font-family="var(--font-label)" font-size="10" fill="var(--data-2)">CYCLE 1 · L1 語意</text>
+            <text x="164" y="76" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">${l1Text}</text>
+            <text x="164" y="100" font-family="var(--font-body)" font-size="10" fill="var(--on-surface-variant)">產生中繼需求事實</text>
+            <text x="164" y="118" font-family="var(--font-body)" font-size="10" fill="var(--on-surface-variant)">(mobility / compute</text>
+            <text x="164" y="134" font-family="var(--font-body)" font-size="10" fill="var(--on-surface-variant)">/ gpu / tier)</text>
+
+            <line x1="272" y1="94" x2="298" y2="94" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <!-- Node 3: L2 Category Hypothesis -->
+            <rect x="302" y="34" width="118" height="120" fill="var(--surface-container)" stroke="var(--data-3)" stroke-width="1.5" />
+            <text x="310" y="54" font-family="var(--font-label)" font-size="10" fill="var(--data-3)">CYCLE 2 · L2 假設</text>
+            <text x="310" y="76" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">${l2Text}</text>
+            <text x="310" y="100" font-family="var(--font-body)" font-size="10" fill="var(--on-surface-variant)">累積四大筆電類別</text>
+            <text x="310" y="118" font-family="var(--font-body)" font-size="10" fill="var(--on-surface-variant)">MYCIN 合成 CF</text>
+
+            <line x1="420" y1="94" x2="444" y2="94" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <!-- Node 4: L3 Frame & Output -->
+            <rect x="448" y="24" width="104" height="140" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5" />
+            <text x="456" y="44" font-family="var(--font-label)" font-size="10" fill="var(--on-primary-container)">CYCLE 3 · 框架</text>
+            <text x="456" y="68" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-primary-container)">${l3Text}</text>
+            <text x="456" y="94" font-family="var(--font-body)" font-size="10" fill="var(--on-primary-container)">首選機型：</text>
+            <text x="456" y="114" font-family="var(--font-body)" font-size="11" font-weight="600" fill="var(--on-primary-container)">${topLap ? topLap.id + ` ` + topLap.brand : `-`}</text>
+            <text x="456" y="136" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-primary-container)">CF=${topLap ? (topLap.finalCF >= 0 ? `+` : ``) + topLap.finalCF.toFixed(3) : `0`}</text>
+          </svg>
+        `;
+      }
+
+      // 2. Cycle Trace List
+      const cycleBox = document.getElementById(`cycle-trace-list`);
+      if (cycleBox) {
+        if (res.cycles.length === 0) {
+          cycleBox.innerHTML = `<div class="notice notice-warn"><div>目前輸入條件未觸發任何 L1/L2 規則，請調整參數或嘗試預設情境。</div></div>`;
+        } else {
+          cycleBox.innerHTML = res.cycles.map(c => `
+            <div class="cycle-item">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap: var(--space-sm);">
+                <strong class="mono-code" style="color:var(--primary);">CYCLE ${c.cycle}</strong>
+                <span class="mono-label">Conflict Set: ${c.conflictSetIds.join(` → `)}</span>
+              </div>
+              <div style="margin-top: var(--space-xs); display:flex; flex-direction:column; gap: 6px;">
+                ${c.fired.map(f => `
+                  <div style="background:var(--background); border:var(--rule); padding: 6px 10px; font-size:0.8125rem;">
+                    <div style="display:flex; justify-content:space-between; gap: var(--space-sm);">
+                      <span><strong>${f.ruleId}</strong> (${f.stratumLabel}) → 新增事實 <code>${f.factAdded}</code></span>
+                      <span class="mono-label">CF = ${f.premiseCF.toFixed(2)} × ${f.ruleCF.toFixed(2)} = <strong>+${f.netCF.toFixed(3)}</strong></span>
+                    </div>
+                    ${f.combined ? `<div class="helper-text" style="margin-top:2px;">同目標合併 (${f.combined.formulaName})：<code>${f.combined.formulaDetail}</code></div>` : ``}
+                  </div>
+                `).join(``)}
+              </div>
+            </div>
+          `).join(``);
+        }
+      }
+
+      // 3. MYCIN CF Breakdown (Categories + Top 3 Laptops)
+      const cfBox = document.getElementById(`cf-breakdown-container`);
+      if (cfBox) {
+        const catRows = Object.keys(res.categoryCF).map(cat => {
+          const val = res.categoryCF[cat];
+          const steps = res.categoryCFSteps[cat];
+          const stepDesc = steps.length === 0
+            ? `無規則支持`
+            : steps.map(s => `${s.ruleId} (+${s.netCF.toFixed(3)})`).join(` ⊕ `);
+          return `
+            <tr>
+              <td><strong>${CATEGORY_LABELS[cat]}</strong></td>
+              <td style="font-family:var(--font-label); font-size:0.75rem;">${stepDesc}</td>
+              <td class="num-cell"><strong>${val >= 0 ? `+` : ``}${val.toFixed(3)}</strong></td>
+            </tr>
+          `;
+        }).join(``);
+
+        const top3Html = res.rankedLaptops.slice(0, 3).map((lap, i) => `
+          <div id="cf-card-${lap.id}" style="background:var(--background); border:var(--rule); padding: var(--space-sm); margin-top: var(--space-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>#${i + 1} ${lap.id} ${lap.brand} ${lap.model}</strong>
+              <span class="tag ${lap.finalCF >= 0 ? `tag-positive` : `tag-error`}">最終 CF = ${lap.finalCF >= 0 ? `+` : ``}${lap.finalCF.toFixed(3)}</span>
+            </div>
+            <div style="margin-top: 6px; font-size: 0.8125rem; display:flex; flex-direction:column; gap:4px;">
+              ${lap.cfLog.map(step => `
+                <div style="border-top: var(--rule); padding-top:4px;">
+                  <div><span class="mono-code">${step.ruleId}</span> · ${step.step}</div>
+                  <div class="mono-label" style="color:var(--on-surface-variant);">算式：<code>${step.formula}</code></div>
+                </div>
+              `).join(``)}
+            </div>
+          </div>
+        `).join(``);
+
+        cfBox.innerHTML = `
+          <div class="table-wrap" style="background:var(--background);">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>筆電目標類別假設</th>
+                  <th>支持規則與逐筆合併</th>
+                  <th style="text-align:right;">類別 CF</th>
+                </tr>
+              </thead>
+              <tbody>${catRows}</tbody>
+            </table>
+          </div>
+          <h4 class="sub-title" style="margin-top: var(--space-md); margin-bottom: var(--space-xs); font-size: 0.9375rem;">前 3 名候選筆電實例（含框架 Demon 與 Metarule 合併）</h4>
+          ${top3Html}
+        `;
+      }
+    }
+
+    function renderRulesTable() {
+      const tbody = document.getElementById(`rules-tbody`);
+      if (!tbody || !lastInferenceResult) return;
+
+      const stratumFilter = document.getElementById(`filter-rule-stratum`) ? document.getElementById(`filter-rule-stratum`).value : `ALL`;
+      const statusFilter = document.getElementById(`filter-rule-status`) ? document.getElementById(`filter-rule-status`).value : `ALL`;
+      const searchQ = (document.getElementById(`search-rule-text`) ? document.getElementById(`search-rule-text`).value : ``).trim().toLowerCase();
+
+      const firedMap = lastInferenceResult.firedRuleMap;
+      const filtered = RULES_KB.filter(r => {
+        if (stratumFilter !== `ALL` && r.stratum !== stratumFilter) return false;
+        const isFired = Boolean(firedMap[r.id]);
+        if (statusFilter === `FIRED` && !isFired) return false;
+        if (statusFilter === `IDLE` && isFired) return false;
+        if (searchQ) {
+          const hay = `${r.id} ${r.stratumLabel} ${r.antecedentText} ${r.consequentText}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: var(--space-lg);">沒有符合篩選條件的規則，請調整篩選器或清空搜尋關鍵字。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const fired = firedMap[r.id];
+        let statusTag = `<span class="tag tag-neutral">IDLE 未觸發</span>`;
+        if (fired) {
+          if (r.cf < 0) {
+            statusTag = `<span class="tag tag-error">FIRED (${fired.targets.join(`,`)})</span>`;
+          } else if (fired.targets) {
+            statusTag = `<span class="tag tag-positive">FIRED (${fired.targets.join(`,`)})</span>`;
+          } else {
+            statusTag = `<span class="tag tag-positive">FIRED C${fired.cycle} (+${fired.netCF.toFixed(3)})</span>`;
+          }
+        }
+        return `
+          <tr class="${fired ? `is-highlighted` : ``}">
+            <td class="mono-code"><strong>${r.id}</strong></td>
+            <td><span class="mono-label">${r.stratumLabel}</span></td>
+            <td class="num-cell">P:${r.priority} / S:${r.specificity}</td>
+            <td style="font-size:0.8125rem;">${r.antecedentText}</td>
+            <td style="font-size:0.8125rem;">${r.consequentText}</td>
+            <td class="num-cell" style="color:${r.cf < 0 ? `var(--error)` : `var(--on-surface)`};">${r.cf >= 0 ? `+` : ``}${r.cf.toFixed(2)}</td>
+            <td>${statusTag}</td>
+          </tr>
+        `;
+      }).join(``);
+    }
+
+    function renderFrameHierarchySVG() {
+      const box = document.getElementById(`svg-frame-hierarchy`);
+      if (!box) return;
+      box.innerHTML = `
+        <svg viewBox="0 0 540 210" width="100%" height="210" role="img" aria-label="筆電框架類別繼承階層圖">
+          <!-- Superclass Device -->
+          <rect x="200" y="10" width="140" height="36" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <text x="270" y="32" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)">CLASS: Device</text>
+          <line x1="270" y1="46" x2="270" y2="66" stroke="var(--outline)" stroke-width="1.5" />
+
+          <!-- Class Laptop -->
+          <rect x="175" y="66" width="190" height="40" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5" />
+          <text x="270" y="84" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-primary-container)">CLASS: Laptop (is-a Device)</text>
+          <text x="270" y="99" text-anchor="middle" font-family="var(--font-body)" font-size="9" fill="var(--on-primary-container)">Slots + WHEN NEEDED + Demons</text>
+
+          <!-- Branch Lines -->
+          <line x1="270" y1="106" x2="270" y2="124" stroke="var(--outline)" stroke-width="1.5" />
+          <line x1="68" y1="124" x2="472" y2="124" stroke="var(--outline)" stroke-width="1.5" />
+          <line x1="68" y1="124" x2="68" y2="140" stroke="var(--outline)" stroke-width="1.5" />
+          <line x1="202" y1="124" x2="202" y2="140" stroke="var(--outline)" stroke-width="1.5" />
+          <line x1="338" y1="124" x2="338" y2="140" stroke="var(--outline)" stroke-width="1.5" />
+          <line x1="472" y1="124" x2="472" y2="140" stroke="var(--outline)" stroke-width="1.5" />
+
+          <!-- 4 Subclasses + Instances -->
+          <rect x="10" y="140" width="116" height="58" fill="var(--background)" stroke="var(--data-1)" stroke-width="1.5" />
+          <text x="68" y="158" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--data-1)">Ultrabook</text>
+          <text x="68" y="174" text-anchor="middle" font-family="var(--font-body)" font-size="9" fill="var(--on-surface)">L01 Zenbook 14</text>
+          <text x="68" y="188" text-anchor="middle" font-family="var(--font-body)" font-size="9" fill="var(--on-surface)">L02 MacBook Air</text>
+
+          <rect x="144" y="140" width="116" height="58" fill="var(--background)" stroke="var(--data-2)" stroke-width="1.5" />
+          <text x="202" y="158" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--data-2)">Student/Value</text>
+          <text x="202" y="174" text-anchor="middle" font-family="var(--font-body)" font-size="9" fill="var(--on-surface)">L03 Swift Go 14</text>
+          <text x="202" y="188" text-anchor="middle" font-family="var(--font-body)" font-size="9" fill="var(--on-surface)">L04 IdeaPad Slim 3i</text>
+
+          <rect x="280" y="140" width="116" height="58" fill="var(--background)" stroke="var(--data-3)" stroke-width="1.5" />
+          <text x="338" y="158" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--data-3)">Creator</text>
+          <text x="338" y="174" text-anchor="middle" font-family="var(--font-body)" font-size="9" fill="var(--on-surface)">L07 MacBook Pro 14</text>
+          <text x="338" y="188" text-anchor="middle" font-family="var(--font-body)" font-size="9" fill="var(--on-surface)">L08 AERO 16 OLED</text>
+
+          <rect x="414" y="140" width="116" height="58" fill="var(--background)" stroke="var(--data-4)" stroke-width="1.5" />
+          <text x="472" y="158" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--data-4)">Gaming</text>
+          <text x="472" y="174" text-anchor="middle" font-family="var(--font-body)" font-size="9" fill="var(--on-surface)">L05 ROG G14</text>
+          <text x="472" y="188" text-anchor="middle" font-family="var(--font-body)" font-size="9" fill="var(--on-surface)">L06 MSI Katana 15</text>
+        </svg>
+      `;
+    }
+
+    function renderFrameDatabase() {
+      const tbody = document.getElementById(`frames-tbody`);
+      const cardsGrid = document.getElementById(`frame-cards-grid`);
+      if (!tbody || !cardsGrid || !lastInferenceResult) return;
+
+      const catFilter = document.getElementById(`filter-frame-cat`) ? document.getElementById(`filter-frame-cat`).value : `ALL`;
+      const sortBy = document.getElementById(`sort-frame-by`) ? document.getElementById(`sort-frame-by`).value : `rank`;
+
+      let items = [...lastInferenceResult.rankedLaptops];
+      if (catFilter !== `ALL`) {
+        items = items.filter(x => x.category === catFilter);
+      }
+
+      if (sortBy === `price-asc`) items.sort((a, b) => a.price - b.price);
+      else if (sortBy === `weight-asc`) items.sort((a, b) => a.weight_kg - b.weight_kg);
+      else if (sortBy === `perf-desc`) items.sort((a, b) => b.perf_score - a.perf_score);
+
+      const topId = lastInferenceResult.rankedLaptops[0] ? lastInferenceResult.rankedLaptops[0].id : ``;
+
+      tbody.innerHTML = items.map(x => `
+        <tr class="${x.id === topId ? `is-highlighted` : ``}">
+          <td class="mono-code"><strong>${x.id}</strong></td>
+          <td><strong>${x.brand} ${x.model}</strong></td>
+          <td><span class="tag tag-neutral">${x.category}</span></td>
+          <td class="num-cell">${x.price.toLocaleString()}</td>
+          <td class="num-cell">${x.weight_kg.toFixed(2)}</td>
+          <td style="font-size:0.8125rem;">${x.cpu}<br><span class="helper-text">${x.gpu}</span></td>
+          <td class="num-cell">${x.ram_gb}GB / ${x.ssd_gb >= 1024 ? `1TB` : `${x.ssd_gb}GB`}</td>
+          <td class="num-cell">${x.battery_hr.toFixed(1)}</td>
+          <td class="num-cell">${x.perf_score}</td>
+          <td class="num-cell">${x.valueRatio.toFixed(2)}</td>
+        </tr>
+      `).join(``);
+
+      cardsGrid.innerHTML = items.map(x => `
+        <div class="frame-card ${x.id === topId ? `is-recommended` : ``}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono-code">INSTANCE: ${x.id}</span>
+            <span class="tag ${x.id === topId ? `` : `tag-neutral`}">${x.category}</span>
+          </div>
+          <h4 class="sub-title" style="margin:0;">${x.brand} ${x.model}</h4>
+          <div class="slot-list">
+            <div class="slot-row"><span class="mono-label">price (售價)</span><span>NT$ ${x.price.toLocaleString()}</span></div>
+            <div class="slot-row"><span class="mono-label">display (螢幕)</span><span>${x.display}</span></div>
+            <div class="slot-row"><span class="mono-label">[Default] os_arch</span><span>${x.os_arch}</span></div>
+            <div class="slot-row"><span class="mono-label">[WHEN NEEDED] 便攜指數</span><span>${x.portabilityIndex} / 100</span></div>
+            <div class="slot-row"><span class="mono-label">[WHEN NEEDED] 性價比</span><span>${x.valueRatio.toFixed(2)}</span></div>
+            <div class="slot-row"><span class="mono-label">[WHEN CHANGED] 觸發狀態</span><span>${x.triggeredFrameRules.length > 0 ? x.triggeredFrameRules.join(`, `) : `通過所有守衛檢查`}</span></div>
+          </div>
+        </div>
+      `).join(``);
+    }
+
+    function renderBackwardChainingUI() {
+      const qBox = document.getElementById(`bc-question-container`);
+      const stackView = document.getElementById(`bc-stack-view`);
+      const resultView = document.getElementById(`bc-result-view`);
+      const verdictBadge = document.getElementById(`bc-verdict-badge`);
+      const whyPanel = document.getElementById(`bc-why-panel`);
+      const whyContent = document.getElementById(`bc-why-content`);
+      const btnWhy = document.getElementById(`btn-why`);
+      if (!qBox || !stackView || !resultView || !verdictBadge) return;
+
+      bcSession = evaluateBackwardState();
+      const { goal, plan, nextStep, finished, goalCF, goalFired, askedCount } = bcSession;
+
+      // Render Goal Stack
+      const stackHtml = [
+        `<div class="stack-card" style="border-left-color: var(--primary);">
+          <div class="mono-code" style="color: var(--primary);">TOP GOAL（目標假設 · Depth 0）</div>
+          <div>嘗試證明 <strong>category = ${CATEGORY_LABELS[goal]}</strong></div>
+          <div class="helper-text">候選規則：${plan.rules.join(` 或 `)}</div>
+        </div>`
+      ];
+
+      if (nextStep) {
+        stackHtml.push(`
+          <div class="stack-card">
+            <div class="mono-code" style="color: var(--data-2);">ACTIVE SUBGOAL（堆疊子目標 · Depth 1）</div>
+            <div>正在驗證規則 <strong>${nextStep.parentRule}</strong> → 推入子規則 <strong>${nextStep.viaRule}</strong></div>
+            <div class="helper-text">子目標：${nextStep.subgoalLabel}</div>
+          </div>
+        `);
+        stackHtml.push(`
+          <div class="stack-card" style="border-left-color: var(--warning);">
+            <div class="mono-code" style="color: var(--warning);">WAITING FOR USER FACT（等待原始事實）</div>
+            <div>查詢事實：<strong>${BC_QUESTIONS[nextStep.q].factName}</strong></div>
+          </div>
+        `);
+      } else {
+        stackHtml.push(`
+          <div class="stack-card" style="border-left-color: var(--positive);">
+            <div class="mono-code" style="color: var(--positive);">STACK UNWOUND（堆疊已展開完畢）</div>
+            <div>已取得所有必要事實，完成目標假設驗證！</div>
+          </div>
+        `);
+      }
+      stackView.innerHTML = stackHtml.join(``);
+
+      // Render Question or Completion
+      if (!finished && nextStep) {
+        const qObj = BC_QUESTIONS[nextStep.q];
+        qBox.innerHTML = `
+          <div class="mono-code" style="color: var(--primary);">STEP ${askedCount + 1} / ${plan.subgoalOrder.length} · 推論追問</div>
+          <div style="font-size: 1.0625rem; font-weight: 600; margin-top: 4px;">${qObj.prompt}</div>
+          <div class="bc-options">
+            ${qObj.options.map((opt, idx) => `
+              <button type="button" class="bc-option-btn" onclick="answerBackwardStep('${qObj.id}', ${idx})">
+                <span>${opt.label}</span>
+                <i data-lucide="chevron-right" aria-hidden="true" style="width:16px;height:16px;color:var(--primary);"></i>
+              </button>
+            `).join(``)}
+          </div>
+        `;
+        if (btnWhy) btnWhy.disabled = false;
+
+        if (whyContent) {
+          const parentRuleObj = RULES_KB.find(r => r.id === nextStep.parentRule);
+          const viaRuleObj = RULES_KB.find(r => r.id === nextStep.viaRule);
+          whyContent.innerHTML = `
+            <div><strong>Why 系統要問「${qObj.factName}」？</strong></div>
+            <ol style="margin: 6px 0 0 18px; padding: 0; font-size: 0.8125rem;">
+              <li>您的最終診斷目標為驗證 <strong>${CATEGORY_LABELS[goal]}</strong>。</li>
+              <li>為驗證目標規則 <strong>${parentRuleObj.id}</strong>（${parentRuleObj.antecedentText}），引擎將其暫存於推論堆疊，並設立子目標：<strong>${nextStep.subgoalLabel}</strong>。</li>
+              <li>目前進入子規則 <strong>${viaRuleObj.id}</strong>（${viaRuleObj.antecedentText}），因工作記憶體尚未取得 <code>${qObj.factName}</code>，故向您提問以完成推導鏈。</li>
+            </ol>
+          `;
+        }
+        if (whyPanel) {
+          whyPanel.classList.toggle(`is-hidden`, !bcWhyVisible);
+        }
+
+        verdictBadge.className = `tag tag-neutral`;
+        verdictBadge.textContent = `推論追問中 (${askedCount}/${plan.subgoalOrder.length})`;
+        resultView.innerHTML = `<p class="helper-text">請於左側回答問題（可隨時點擊「Why 為什麼問我這個？」檢視推論堆疊理由），完成所有追問後將顯示完整反向證明樹與推薦筆電。</p>`;
+      } else {
+        qBox.innerHTML = `
+          <div class="mono-code" style="color: var(--positive);">診斷追問已完成</div>
+          <div style="font-size: 1rem; font-weight: 600; margin-top: 4px;">目標假設「${CATEGORY_LABELS[goal]}」驗證結束</div>
+          <p class="helper-text" style="margin-top:4px;">您可以切換上方下拉選單測試其他目標筆電類別，或點擊「重新開始診斷對話」。</p>
+        `;
+        if (btnWhy) btnWhy.disabled = true;
+        if (whyPanel) whyPanel.classList.add(`is-hidden`);
+
+        const passed = goalCF >= 0.35;
+        verdictBadge.className = `tag ${passed ? `tag-positive` : `tag-error`}`;
+        verdictBadge.textContent = passed ? `假設成立 · CF +${goalCF.toFixed(3)}` : `證據不足 · CF +${goalCF.toFixed(3)}`;
+
+        const matchedFrames = LAPTOP_FRAMES.filter(l => l.category === goal);
+        resultView.innerHTML = `
+          <div class="notice ${passed ? `notice-ok` : `notice-err`}" style="margin-bottom: var(--space-md);">
+            <div>
+              <strong>結論：${passed ? `目標類別「${CATEGORY_LABELS[goal]}」驗證通過` : `您的需求與「${CATEGORY_LABELS[goal]}」落差較大`}</strong>
+              （合成 CF = <code>+${goalCF.toFixed(3)}</code>，${interpretCF(goalCF)}）
+            </div>
+          </div>
+          <div style="margin-bottom: var(--space-md);">
+            <div class="mono-code" style="margin-bottom:4px;">HOW 反向堆疊展開路徑：</div>
+            ${goalFired.length > 0
+              ? goalFired.map(g => `<div style="font-size:0.8125rem; padding:4px 0; border-top:var(--rule);"><strong>${g.ruleId}</strong> → 證明 <code>${g.produces}</code> (CF = +${g.netCF.toFixed(3)})</div>`).join(``)
+              : `<div class="helper-text">無任何目標規則的前件獲得充分支持，建議改選其他筆電類別進行反向診斷。</div>`
+            }
+          </div>
+          <div>
+            <div class="mono-code" style="margin-bottom:4px;">該目標類別對應筆電框架實例：</div>
+            <div style="display:grid; gap:6px;">
+              ${matchedFrames.map(m => `
+                <div style="background:var(--surface-container); padding: 8px 12px; display:flex; justify-content:space-between; align-items:center; font-size:0.8125rem;">
+                  <span><strong>${m.id} ${m.brand} ${m.model}</strong> · ${m.cpu} · ${m.weight_kg}kg</span>
+                  <strong class="mono-label">NT$ ${m.price.toLocaleString()}</strong>
+                </div>
+              `).join(``)}
+            </div>
+          </div>
+        `;
+      }
+
+      refreshIcons();
+    }
+
+    function updateKPIStrip(res) {
+      const top = res.rankedLaptops[0];
+      const firedCount = Object.keys(res.firedRuleMap).length;
+      const wmCount = Object.keys(res.wm).length;
+
+      const elTop = document.getElementById(`kpi-top-laptop`);
+      if (elTop && top) elTop.textContent = `${top.brand} ${top.model}`;
+      const elCat = document.getElementById(`kpi-top-cat`);
+      if (elCat && top) elCat.textContent = `類別：${CATEGORY_LABELS[top.category]}`;
+
+      const elCF = document.getElementById(`kpi-max-cf`);
+      if (elCF && top) {
+        elCF.textContent = `${top.finalCF >= 0 ? `+` : ``}${top.finalCF.toFixed(3)}`;
+        elCF.style.color = top.finalCF >= 0.35 ? `var(--positive)` : (top.finalCF < 0 ? `var(--error)` : `var(--on-surface)`);
+      }
+      const elLevel = document.getElementById(`kpi-cf-level`);
+      if (elLevel && top) elLevel.textContent = `MYCIN 語意：${interpretCF(top.finalCF)}`;
+
+      const elFired = document.getElementById(`kpi-fired-count`);
+      if (elFired) elFired.textContent = `${firedCount} / ${RULES_KB.length}`;
+      const elConf = document.getElementById(`kpi-conflict-mode`);
+      if (elConf) elConf.textContent = `衝突解決：${CONFLICT_LABELS[appState.conflictStrategy]}`;
+
+      const elMode = document.getElementById(`kpi-engine-mode`);
+      if (elMode) elMode.textContent = appState.mode === `forward` ? `正向鏈結 (Forward)` : `反向鏈結 (Backward)`;
+      const elWM = document.getElementById(`kpi-wm-count`);
+      if (elWM) elWM.textContent = `工作記憶體事實：${wmCount} 項`;
+    }
+
+    function recalculateAndRenderAll() {
+      lastInferenceResult = runForwardInference();
+      updateKPIStrip(lastInferenceResult);
+      renderFuzzyCharts(lastInferenceResult.fuzzy);
+      renderRecommendations(lastInferenceResult);
+      renderHowTraceAndCF(lastInferenceResult);
+      renderRulesTable();
+      renderFrameDatabase();
+      if (appState.mode === `backward`) {
+        renderBackwardChainingUI();
+      }
+      refreshIcons();
+      persistState();
+    }
+
+    function refreshIcons() {
+      if (typeof lucide !== `undefined` && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 8. INTERACTION HANDLERS (HOISTED FUNCTION DECLARATIONS)
+    // =========================================================================
+    function switchEngineMode(mode) {
+      appState.mode = mode;
+      const tabF = document.getElementById(`tab-forward`);
+      const tabB = document.getElementById(`tab-backward`);
+      const panF = document.getElementById(`panel-forward`);
+      const panB = document.getElementById(`panel-backward`);
+
+      if (tabF && tabB && panF && panB) {
+        const isF = mode === `forward`;
+        tabF.classList.toggle(`is-active`, isF);
+        tabB.classList.toggle(`is-active`, !isF);
+        tabF.setAttribute(`aria-selected`, String(isF));
+        tabB.setAttribute(`aria-selected`, String(!isF));
+        panF.classList.toggle(`is-hidden`, !isF);
+        panB.classList.toggle(`is-hidden`, isF);
+      }
+
+      if (mode === `backward`) {
+        renderBackwardChainingUI();
+      }
+      if (lastInferenceResult) updateKPIStrip(lastInferenceResult);
+      persistState();
+    }
+
+    function syncPresetHighlights(presetName) {
+      appState.activePreset = presetName;
+      [`dev`, `student`, `creator`, `gamer`].forEach(p => {
+        const btn = document.getElementById(`preset-${p}`);
+        if (btn) btn.classList.toggle(`is-active`, p === presetName);
+      });
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      appState.budget = p.budget;
+      appState.weight = p.weight;
+      appState.perf = p.perf;
+      appState.usage = p.usage;
+      syncPresetHighlights(key);
+      syncControlValues();
+      recalculateAndRenderAll();
+    }
+
+    function syncControlValues() {
+      const sb = document.getElementById(`slider-budget`);
+      const ib = document.getElementById(`input-budget`);
+      const sw = document.getElementById(`slider-weight`);
+      const iw = document.getElementById(`input-weight`);
+      const sp = document.getElementById(`slider-perf`);
+      const ip = document.getElementById(`input-perf`);
+      const su = document.getElementById(`select-usage`);
+      const sc = document.getElementById(`select-conflict`);
+      const sg = document.getElementById(`select-bc-goal`);
+
+      if (sb) sb.value = appState.budget;
+      if (ib) ib.value = appState.budget;
+      if (sw) sw.value = appState.weight;
+      if (iw) iw.value = appState.weight.toFixed(2);
+      if (sp) sp.value = appState.perf;
+      if (ip) ip.value = appState.perf;
+      if (su) su.value = appState.usage;
+      if (sc) sc.value = appState.conflictStrategy;
+      if (sg) sg.value = appState.bcGoal;
+    }
+
+    function onBudgetSlider(val) {
+      const num = Math.max(15000, Math.min(80000, Number(val) || 38000));
+      appState.budget = num;
+      const ib = document.getElementById(`input-budget`);
+      if (ib) ib.value = num;
+      syncPresetHighlights(`custom`);
+      recalculateAndRenderAll();
+    }
+
+    function onBudgetInput(val) {
+      const num = Math.max(15000, Math.min(80000, Number(val) || 15000));
+      appState.budget = num;
+      const sb = document.getElementById(`slider-budget`);
+      if (sb) sb.value = num;
+      syncPresetHighlights(`custom`);
+      recalculateAndRenderAll();
+    }
+
+    function onWeightSlider(val) {
+      const num = Math.max(0.90, Math.min(2.80, Number(val) || 1.25));
+      appState.weight = num;
+      const iw = document.getElementById(`input-weight`);
+      if (iw) iw.value = num.toFixed(2);
+      syncPresetHighlights(`custom`);
+      recalculateAndRenderAll();
+    }
+
+    function onWeightInput(val) {
+      const num = Math.max(0.90, Math.min(2.80, Number(val) || 0.90));
+      appState.weight = num;
+      const sw = document.getElementById(`slider-weight`);
+      if (sw) sw.value = num;
+      syncPresetHighlights(`custom`);
+      recalculateAndRenderAll();
+    }
+
+    function onPerfSlider(val) {
+      const num = Math.max(1, Math.min(100, Number(val) || 65));
+      appState.perf = num;
+      const ip = document.getElementById(`input-perf`);
+      if (ip) ip.value = num;
+      syncPresetHighlights(`custom`);
+      recalculateAndRenderAll();
+    }
+
+    function onPerfInput(val) {
+      const num = Math.max(1, Math.min(100, Number(val) || 1));
+      appState.perf = num;
+      const sp = document.getElementById(`slider-perf`);
+      if (sp) sp.value = num;
+      syncPresetHighlights(`custom`);
+      recalculateAndRenderAll();
+    }
+
+    function onUsageChange(val) {
+      appState.usage = val;
+      syncPresetHighlights(`custom`);
+      recalculateAndRenderAll();
+    }
+
+    function onConflictStrategyChange(val) {
+      appState.conflictStrategy = val;
+      recalculateAndRenderAll();
+    }
+
+    function startBackwardChaining(newGoal) {
+      if (newGoal) appState.bcGoal = newGoal;
+      appState.bcAnswers = {};
+      bcWhyVisible = false;
+      renderBackwardChainingUI();
+      persistState();
+    }
+
+    function answerBackwardStep(qId, optionIdx) {
+      const qObj = BC_QUESTIONS[qId];
+      if (!qObj || !qObj.options[optionIdx]) return;
+      const sets = qObj.options[optionIdx].sets;
+      Object.assign(appState.bcAnswers, sets);
+      appState.bcAnswers[`answered_${qId}`] = true;
+      bcWhyVisible = false;
+      renderBackwardChainingUI();
+      persistState();
+    }
+
+    function toggleWhyExplanation() {
+      bcWhyVisible = !bcWhyVisible;
+      const panel = document.getElementById(`bc-why-panel`);
+      if (panel) panel.classList.toggle(`is-hidden`, !bcWhyVisible);
+    }
+
+    function highlightInstanceCF(instanceId) {
+      const el = document.getElementById(`cf-card-${instanceId}`);
+      if (el) {
+        el.style.outline = `2px solid var(--primary)`;
+        setTimeout(() => { el.style.outline = `none`; }, 1500);
+      }
+    }
+
+    function handleResetAll(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再次點擊確認重設`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i> 重設所有條件`;
+            refreshIcons();
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i> 重設所有條件`;
+      }
+      appState.mode = `forward`;
+      appState.conflictStrategy = `priority`;
+      appState.bcGoal = `Ultrabook`;
+      appState.bcAnswers = {};
+      applyPreset(`dev`);
+      switchEngineMode(`forward`);
+    }
+
+    function exportInferenceReport() {
+      if (!lastInferenceResult) return;
+      const r = lastInferenceResult;
+      const lines = [
+        `=== BuySmart Laptop 筆電智慧選購專家系統 — 推論驗證報告 ===`,
+        `推論時間：${new Date().toLocaleString(`zh-TW`)}`,
+        `輸入條件：預算 NT$${appState.budget.toLocaleString()} | 期望重量 ${appState.weight.toFixed(2)}kg | 效能需求 ${appState.perf}分 | 用途 ${USAGE_LABELS[appState.usage]}`,
+        `衝突解決策略：${CONFLICT_LABELS[appState.conflictStrategy]}`,
+        ``,
+        `[1] 模糊化歸屬度 (Fuzzification)`,
+        `  - Budget: Low=${r.fuzzy.budget.Low.toFixed(2)}, Medium=${r.fuzzy.budget.Medium.toFixed(2)}, High=${r.fuzzy.budget.High.toFixed(2)}`,
+        `  - Portability: UltraLight=${r.fuzzy.weight.UltraLight.toFixed(2)}, Balanced=${r.fuzzy.weight.Balanced.toFixed(2)}, Heavy=${r.fuzzy.weight.Heavy.toFixed(2)}`,
+        `  - Performance: Basic=${r.fuzzy.perf.Basic.toFixed(2)}, Moderate=${r.fuzzy.perf.Moderate.toFixed(2)}, Extreme=${r.fuzzy.perf.Extreme.toFixed(2)}`,
+        ``,
+        `[2] 正向鏈結週期 (Match-Fire Cycles)`,
+        ...r.cycles.flatMap(c => [
+          `  Cycle ${c.cycle} Conflict Set: ${c.conflictSetIds.join(`, `)}`,
+          ...c.fired.map(f => `    * ${f.ruleId}: +${f.netCF.toFixed(3)} -> ${f.factAdded}`)
+        ]),
+        ``,
+        `[3] 8 款筆電框架推薦排行`,
+        ...r.rankedLaptops.map((l, i) => `  #${i + 1} ${l.id} ${l.brand} ${l.model} (${l.category}) | 售價 NT$${l.price.toLocaleString()} | 最終 CF=${l.finalCF >= 0 ? `+` : ``}${l.finalCF.toFixed(3)} | 契合度 ${l.specFitPct}%`)
+      ];
+      const text = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: text,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `BuySmart_Laptop_Trace.txt`
+        });
+      } else {
+        const blob = new Blob([text], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `BuySmart_Laptop_Trace.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // =========================================================================
+    // 9. STATE PERSISTENCE & INITIALIZATION (SHIM API)
+    // =========================================================================
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            mode: appState.mode,
+            activePreset: appState.activePreset,
+            budget: appState.budget,
+            weight: appState.weight,
+            perf: appState.perf,
+            usage: appState.usage,
+            conflictStrategy: appState.conflictStrategy,
+            bcGoal: appState.bcGoal,
+            bcAnswers: appState.bcAnswers
+          });
+        } catch (err) {
+          // Ignore persistence errors outside sandbox
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.budget === `number`) appState.budget = saved.budget;
+            if (typeof saved.weight === `number`) appState.weight = saved.weight;
+            if (typeof saved.perf === `number`) appState.perf = saved.perf;
+            if (typeof saved.usage === `string`) appState.usage = saved.usage;
+            if (typeof saved.conflictStrategy === `string`) appState.conflictStrategy = saved.conflictStrategy;
+            if (typeof saved.activePreset === `string`) appState.activePreset = saved.activePreset;
+            if (typeof saved.bcGoal === `string`) appState.bcGoal = saved.bcGoal;
+            if (saved.bcAnswers && typeof saved.bcAnswers === `object`) appState.bcAnswers = saved.bcAnswers;
+            if (saved.mode === `forward` || saved.mode === `backward`) appState.mode = saved.mode;
+          }
+        } catch (err) {
+          // Default state remains
+        }
+      }
+
+      syncPresetHighlights(appState.activePreset);
+      syncControlValues();
+      renderFrameHierarchySVG();
+      recalculateAndRenderAll();
+      switchEngineMode(appState.mode);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
